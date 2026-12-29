@@ -1,0 +1,69 @@
+--- a/debug.h
++++ b/debug.h
+@@ -11,12 +11,12 @@
+ #ifndef XRADIO_DEBUG_H_INCLUDED
+ #define XRADIO_DEBUG_H_INCLUDED
+ 
+-#define xradio_dbg(level, ...)
+-#define txrx_printk(level, ...)
+-#define wsm_printk(level, ...)
+-#define sta_printk(level, ...)
+-#define scan_printk(level, ...)
+-#define ap_printk(level, ...)
+-#define pm_printk(level, ...)
++#define xradio_dbg(level, ...)  do { } while (0)
++#define txrx_printk(level, ...) do { } while (0)
++#define wsm_printk(level, ...)  do { } while (0)
++#define sta_printk(level, ...)  do { } while (0)
++#define scan_printk(level, ...) do { } while (0)
++#define ap_printk(level, ...)   do { } while (0)
++#define pm_printk(level, ...)   do { } while (0)
+ 
+ #endif /* XRADIO_DEBUG_H_INCLUDED */
+--- a/main.c
++++ b/main.c
+@@ -16,6 +18,7 @@
+ #include <linux/version.h>
+ 
+ #include "xradio.h"
++#include "main.h"
+ #include "fwio.h"
+ #include "hwio.h"
+ #include "bh.h"
+@@ -218,7 +219,7 @@
+ 	hw->wiphy->n_iface_combinations = 3;
+ }
+ 
+-struct ieee80211_hw *xradio_init_common(size_t hw_priv_data_len)
++static struct ieee80211_hw *xradio_init_common(size_t hw_priv_data_len)
+ {
+ 	int i;
+ 	struct ieee80211_hw *hw;
+@@ -435,7 +436,7 @@
+ 	return hw;
+ }
+ 
+-void xradio_free_common(struct ieee80211_hw *dev)
++static void xradio_free_common(struct ieee80211_hw *dev)
+ {
+ 	int i;
+ 	struct xradio_common *hw_priv = dev->priv;
+@@ -473,7 +474,7 @@
+ 	ieee80211_free_hw(dev);
+ }
+ 
+-int xradio_register_common(struct ieee80211_hw *dev)
++static int xradio_register_common(struct ieee80211_hw *dev)
+ {
+ 	int err = 0;
+ 	struct xradio_common *hw_priv = dev->priv;
+@@ -492,8 +493,8 @@
+ 	return 0;
+ }
+ 
+-void xradio_unregister_common(struct ieee80211_hw *dev)
++static void xradio_unregister_common(struct ieee80211_hw *dev)
+ {
+ 	struct xradio_common *hw_priv = dev->priv;
+ 
+ 	if (wiphy_dev(dev->wiphy)) {

@@ -4,12 +4,12 @@ PKG_NAME:=xradio
 PKG_RELEASE=1
 
 PKG_LICENSE:=GPLv2
-PKG_LICENSE_FILES:=
 
 PKG_SOURCE_URL:=https://github.com/fifteenhex/xradio.git
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_VERSION:=master
-PKG_VERSION:=git-$(PKG_SOURCE_VERSION)
+PKG_SOURCE_DATE:=9.1.2026
+PKG_SOURCE_VERSION:=93f8adcbffb7d01b74b9d3ce9aed90497fe86922
+PKG_MIRROR_HASH:=skip
 
 PKG_BUILD_PARALLEL:=1
 
@@ -48,7 +48,7 @@ define Build/Compile
 		$(KERNEL_MAKE_FLAGS) \
 		$(PKG_MAKE_FLAGS) \
 		M="$(PKG_BUILD_DIR)" \
-		EXTRA_CFLAGS="$(NOSTDINC_FLAGS) -include backport/backport.h" \
+		NOSTDINC_FLAGS="$(NOSTDINC_FLAGS)" \
 		modules
 endef
 

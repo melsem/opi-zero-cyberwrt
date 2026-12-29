@@ -1,0 +1,40 @@
+--- a/sta.h
++++ b/sta.h
+@@ -43,7 +43,7 @@
+                             enum nl80211_iftype new_type,
+                             bool p2p);
+ int xradio_config(struct ieee80211_hw *dev,
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0))
+ 		  int radio_idx,
+ #endif
+ 		  u32 changed);
+@@ -68,7 +68,7 @@
+ 			struct ieee80211_tx_queue_stats *stats);
+ */
+ int xradio_set_rts_threshold(struct ieee80211_hw *hw,
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0))
+ 			     int radio_idx,
+ #endif
+ 			     u32 value);
+--- a/sta.c
++++ b/sta.c
+@@ -382,7 +382,7 @@
+ }
+ 
+ int xradio_config(struct ieee80211_hw *dev,
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0))
+ 		  int radio_idx,
+ #endif
+ 		  u32 changed)
+@@ -801,7 +811,7 @@
+ }
+ 
+ int xradio_set_rts_threshold(struct ieee80211_hw *hw,
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0))
+ 			     int radio_idx,
+ #endif
+ 			     u32 value)
