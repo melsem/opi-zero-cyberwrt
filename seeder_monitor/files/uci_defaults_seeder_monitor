@@ -1,0 +1,12 @@
+#!/bin/sh
+
+# Шукаємо слово seeder_monitor
+if grep -qi "seeder_monitor" /www/menu.html; then
+    # Якщо знайшли — видаляємо весь рядок, де зустрілося це слово (ігноруючи регістр)
+    sed -i '/seeder_monitor/d' /www/menu.html 2>/dev/null
+fi
+	# К моей вебке cyberwrt - раскомментировать если будет использоваться ####
+sed -i 3i\ '<li><a href=/cgi-bin/modules/seeder_monitor/control.cgi>'Seeder_Monitor'</a></li>' /www/menu.html 2> /dev/null
+	# К вебке cyberwrt - закомментировть если НЕ будет использоваться ####
+#sed -i 3i\ '<a href=/cgi-bin/modules/seeder_monitor/control.cgi><div class=left>'Seeder_Monitor'</div></a>' /www/menu.html 2> /dev/null
+exit 0

@@ -1,0 +1,23 @@
+#!/bin/sh
+printf "Content-Type: text/plain; charset=utf-8\r\n"
+printf "Cache-Control: no-cache\r\n\r\n"
+
+RAW_CMD=$(printf "%s" "$QUERY_STRING" | sed -n 's/.*c=\([^&]*\).*/\1/p')
+CMD=$(printf "%s" "$RAW_CMD" | sed 's/%3A/:/g; s/%3a/:/g; s/%2E/./g; s/%2e/./g; s/%2C/,/g; s/%2c/,/g')
+
+a='port_listen'
+d=$(uci -q get $a.@displ_tip[0].devPort)
+[ -z "$d" ] && d="USB0"
+
+case "$d" in
+	/dev/*) PORT_PATH="$d" ;;
+	tty*)   PORT_PATH="/dev/$d" ;;
+	*)      PORT_PATH="/dev/tty$d" ;;
+esac
+
+if [ -n "$CMD" ] && [ -c "$PORT_PATH" ]; then
+	printf "%s\n" "$CMD" > "$PORT_PATH"
+	printf "OK:%s" "$CMD"
+else
+	printf "ERR"
+fi

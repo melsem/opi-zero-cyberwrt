@@ -1,0 +1,3779 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Монітор висіву сівалки</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-grad: none;
+    --card: #1e293b;
+    --card-border: #334155;
+    --card-shadow: none;
+    --card-blur: none;
+    --surface-sub: #0f172a;
+    --input-border: #475569;
+    --btn-bg: #334155;
+    --btn-text: #ffffff;
+    --text: #f8fafc;
+    --spd-text: #ffffff;
+    --muted: #94a3b8;
+    --ok: #22c55e;
+    --ok-bg: rgba(34,197,94,0.2);
+    --warn: #f59e0b;
+    --warn-bg: rgba(245,158,11,0.25);
+    --err: #ef4444;
+    --err-bg: rgba(239,68,68,0.18);
+    --off: #475569;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56,189,248,0.2);
+    --primary-btn: #0284c7;
+    --success-btn: #15803d;
+    --warn-btn: #d97706;
+    --danger-btn: #dc2626;
+    --radius-card: 12px;
+    --radius-btn: 10px;
+    --formula-bg: #1e293b;
+    --formula-text: #fde68a;
+    --help-p: #e2e8f0;
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --bg-grad: none;
+    --card: #ffffff;
+    --card-border: #cbd5e1;
+    --card-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    --card-blur: none;
+    --surface-sub: #f8fafc;
+    --input-border: #94a3b8;
+    --btn-bg: #e2e8f0;
+    --btn-text: #0f172a;
+    --text: #0f172a;
+    --spd-text: #0f172a;
+    --muted: #475569;
+    --ok: #15803d;
+    --ok-bg: rgba(22, 163, 74, 0.16);
+    --warn: #b45309;
+    --warn-bg: rgba(217, 119, 6, 0.18);
+    --err: #dc2626;
+    --err-bg: rgba(220, 38, 38, 0.12);
+    --off: #94a3b8;
+    --accent: #0284c7;
+    --accent-bg: rgba(2, 132, 199, 0.15);
+    --primary-btn: #0284c7;
+    --success-btn: #16a34a;
+    --warn-btn: #d97706;
+    --danger-btn: #dc2626;
+    --radius-card: 12px;
+    --radius-btn: 10px;
+    --formula-bg: #fef3c7;
+    --formula-text: #92400e;
+    --help-p: #334155;
+  }
+
+  [data-theme="modern"] {
+    --bg: #110d24;
+    --bg-grad: radial-gradient(circle at 12% 8%, rgba(168, 85, 247, 0.34) 0%, transparent 45%),
+               radial-gradient(circle at 88% 15%, rgba(6, 182, 212, 0.30) 0%, transparent 48%),
+               radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.20) 0%, transparent 52%),
+               linear-gradient(145deg, #0d0a1f 0%, #171236 52%, #0c192c 100%);
+    --card: rgba(30, 24, 68, 0.72);
+    --card-border: rgba(192, 132, 252, 0.42);
+    --card-shadow: 0 10px 28px rgba(4, 2, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --card-blur: blur(14px);
+    --surface-sub: rgba(17, 13, 42, 0.88);
+    --input-border: rgba(168, 85, 247, 0.55);
+    --btn-bg: rgba(49, 39, 105, 0.9);
+    --btn-text: #f8fafc;
+    --text: #f5f3ff;
+    --spd-text: #2dd4bf;
+    --muted: #c4b5fd;
+    --ok: #34d399;
+    --ok-bg: rgba(16, 185, 129, 0.25);
+    --warn: #fbbf24;
+    --warn-bg: rgba(251, 191, 36, 0.25);
+    --err: #fb7185;
+    --err-bg: rgba(244, 63, 94, 0.28);
+    --off: #5b4d8a;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.24);
+    --primary-btn: linear-gradient(135deg, #7c3aed, #06b6d4);
+    --success-btn: linear-gradient(135deg, #059669, #10b981);
+    --warn-btn: linear-gradient(135deg, #d97706, #f59e0b);
+    --danger-btn: linear-gradient(135deg, #e11d48, #f43f5e);
+    --radius-card: 18px;
+    --radius-btn: 14px;
+    --formula-bg: rgba(23, 18, 54, 0.95);
+    --formula-text: #5eead4;
+    --help-p: #e9d5ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); }
+  body {
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    padding: clamp(8px, 1.5vh, 22px) clamp(12px, 2.2vw, 32px);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    touch-action: pan-y;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: clamp(8px, 1.2vh, 14px); gap: 8px; flex-wrap: wrap; width: 100%; }
+  .badge { padding: clamp(6px, 0.9vh, 10px) clamp(10px, 1.4vw, 16px); border-radius: 8px; font-weight: 700; font-size: clamp(12px, 1.5vw, 18px); background: var(--card); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); backdrop-filter: var(--card-blur); -webkit-backdrop-filter: var(--card-blur); max-width: 100%; word-break: break-word; }
+  .badge.on { color: var(--ok); border: 1px solid var(--ok); }
+  .badge.off { color: var(--err); border: 1px solid var(--err); }
+  .badge.env { color: var(--accent); border: 1px solid var(--accent); }
+  .saved-toast {
+    display: none;
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 420;
+    padding: clamp(8px, 1.2vh, 12px) clamp(18px, 2.6vw, 28px);
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: clamp(13px, 1.7vw, 20px);
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    background: var(--success-btn);
+    border: 2px solid var(--ok);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+  .saved-toast:active { transform: translateX(-50%) scale(0.96); }
+  .badge.clickable-badge { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .alarm-box { display: none; background: var(--err); color: #fff; text-align: center; padding: clamp(10px, 1.4vh, 16px); border-radius: var(--radius-card); font-size: clamp(16px, 2.2vw, 26px); font-weight: 800; margin-bottom: clamp(8px, 1.2vh, 14px); animation: blink 0.7s infinite; width: 100%; box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35); }
+  @keyframes blink { 50% { opacity: 0.4; } }
+  .grid-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); margin-bottom: clamp(10px, 1.4vh, 16px); width: 100%; }
+  @media (min-width: 600px) { .grid-main { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .card { background: var(--card); border-radius: var(--radius-card); padding: clamp(10px, 1.6vh, 20px) clamp(6px, 1vw, 14px); text-align: center; border: 1px solid var(--card-border); box-shadow: var(--card-shadow); backdrop-filter: var(--card-blur); -webkit-backdrop-filter: var(--card-blur); min-width: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+  .card .lbl { font-size: clamp(11px, 1.35vw, 17px); color: var(--muted); text-transform: uppercase; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .val { font-size: clamp(22px, 3.4vw, 46px); font-weight: 800; color: var(--accent); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card.spd .val { font-size: clamp(28px, 4.4vw, 60px); color: var(--spd-text); }
+  .card .sub { font-size: clamp(11px, 1.35vw, 17px); color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .section-title { font-size: clamp(12px, 1.45vw, 18px); font-weight: 700; color: var(--muted); margin: clamp(8px, 1.2vh, 14px) 0 clamp(6px, 0.8vh, 10px); text-transform: uppercase; }
+  .rows-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 1vw, 14px); margin-bottom: clamp(10px, 1.4vh, 16px); width: 100%; }
+  @media (min-width: 760px) { .rows-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+  .row-box { background: var(--card); border-radius: var(--radius-btn); padding: clamp(8px, 1.4vh, 16px) clamp(4px, 0.8vw, 10px); text-align: center; border: 2px solid var(--off); box-shadow: var(--card-shadow); backdrop-filter: var(--card-blur); -webkit-backdrop-filter: var(--card-blur); transition: 0.15s; min-width: 0; overflow: hidden; }
+  .row-box.clickable { cursor: pointer; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .row-box.clickable:active { transform: scale(0.96); filter: brightness(1.1); }
+  .row-box:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .row-box .r-num { font-size: clamp(12px, 1.5vw, 19px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-box .r-st { font-size: clamp(11px, 1.35vw, 17px); font-weight: 700; margin: clamp(4px, 0.7vh, 8px) 0; padding: clamp(2px, 0.4vh, 5px) 4px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-box .r-cnt { font-size: clamp(11px, 1.3vw, 16px); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-ok { border-color: var(--ok); } .st-ok .r-st { background: var(--ok-bg); color: var(--ok); }
+  .st-stop { border-color: var(--accent); } .st-stop .r-st { background: var(--accent-bg); color: var(--accent); }
+  .st-err { border-color: var(--err); background: var(--err-bg); } .st-err .r-st { background: var(--err); color: #fff; }
+  .st-warn { border-color: var(--warn); } .st-warn .r-st { background: var(--warn-bg); color: var(--warn); }
+  .st-off { border-color: var(--off); opacity: 0.6; } .st-off .r-st { background: var(--off); color: #fff; }
+  .btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(8px, 1.2vw, 16px); margin-bottom: clamp(8px, 1vh, 14px); width: 100%; }
+  @media (min-width: 600px) { .btns { grid-template-columns: repeat(4, 1fr); } }
+  button { background: var(--btn-bg); color: var(--btn-text); border: none; border-radius: var(--radius-btn); padding: clamp(12px, 1.8vh, 20px) clamp(10px, 1.2vw, 16px); font-size: clamp(14px, 1.55vw, 20px); font-weight: 700; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--primary-btn); color: #fff; }
+  button.success { background: var(--success-btn); color: #fff; }
+  button.warn { background: var(--warn-btn); color: #fff; }
+  button.danger { background: var(--danger-btn); color: #fff; }
+  .top-actions { display: flex; align-items: center; gap: clamp(10px, 1.4vw, 18px); margin-left: auto; }
+  .icon-only-btn {
+    width: clamp(44px, 4.5vw, 56px); height: clamp(44px, 4.5vw, 56px); padding: 0;
+    background: transparent; border: none; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text);
+  }
+  .icon-only-btn:active { transform: scale(0.9); background: rgba(128,128,128,0.15); }
+  .help-btn { color: var(--accent); }
+  .help-btn svg { width: clamp(28px, 2.8vw, 36px); height: clamp(28px, 2.8vw, 36px); pointer-events: none; }
+  .sound-btn { color: var(--ok); }
+  .sound-btn.muted { color: var(--err); }
+  .sound-btn svg, .gear-btn svg { pointer-events: none; }
+  .sound-btn svg { width: clamp(28px, 2.8vw, 36px); height: clamp(28px, 2.8vw, 36px); }
+  .gear-btn { color: var(--warn); }
+  .gear-btn svg { width: clamp(28px, 2.8vw, 36px); height: clamp(28px, 2.8vw, 36px); transition: transform 0.25s ease; }
+  .gear-btn.open svg { transform: rotate(60deg); }
+  .lang-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .lang-btn { min-width: 56px; height: 44px; padding: 0 12px; font-size: clamp(14px, 1.4vw, 17px); font-weight: 800; background: var(--surface-sub); border: 1px solid var(--input-border); color: var(--muted); border-radius: var(--radius-btn); }
+  .lang-btn.active { background: var(--primary-btn); border-color: var(--accent); color: #fff; }
+  .toggle-single-btn { min-width: 190px; height: 44px; padding: 0 16px; font-size: clamp(14px, 1.4vw, 17px); font-weight: 800; border-radius: var(--radius-btn); border: 1px solid var(--input-border); }
+  .toggle-single-btn.is-on { background: var(--success-btn); border-color: var(--ok); color: #fff; }
+  .toggle-single-btn.is-off { background: var(--surface-sub); border-color: var(--input-border); color: var(--muted); }
+  .cfg-panel { background: var(--card); border-radius: var(--radius-card); padding: clamp(12px, 1.6vw, 20px); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); backdrop-filter: var(--card-blur); -webkit-backdrop-filter: var(--card-blur); margin-bottom: 12px; width: 100%; }
+  .cfg-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--card-border); gap: 10px; flex-wrap: wrap; }
+  .cfg-row:last-child { border-bottom: none; }
+  .cfg-lbl { font-size: clamp(15px, 1.5vw, 19px); font-weight: 600; }
+  select, input[type="text"] { background: var(--surface-sub); color: var(--text); border: 1px solid var(--input-border); border-radius: var(--radius-btn); padding: 12px 14px; font-size: clamp(15px, 1.5vw, 18px); font-weight: 700; min-width: 185px; }
+  .ip-box { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ip-box input[type="text"] { width: 175px; min-width: 120px; }
+
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  .step-btn {
+    width: 52px; height: 46px; padding: 0;
+    font-size: 24px; font-weight: 800; line-height: 1;
+    background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--input-border); border-radius: var(--radius-btn);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-btn:active:not(:disabled) { background: var(--primary-btn); border-color: var(--accent); color: #fff; transform: scale(0.94); }
+  .step-val {
+    min-width: 74px; height: 46px; padding: 0 8px;
+    background: var(--surface-sub); border: 1px solid var(--input-border); border-radius: var(--radius-btn);
+    font-size: 19px; font-weight: 800; color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .step-val.frozen {
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+
+  .byp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .byp-btn { padding: 12px 4px; font-size: clamp(14px, 1.4vw, 18px); border-radius: 8px; color: #fff; }
+  .byp-on { background: var(--success-btn); }
+  .byp-off { background: var(--off); color: #f8fafc; text-decoration: line-through; }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 12px; }
+  #helpModal { z-index: 360; }
+  .modal-box { background: var(--card); border: 1px solid var(--input-border); border-radius: 14px; width: 100%; max-width: clamp(560px, 60vw, 820px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; padding: clamp(14px, 2vw, 24px); box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+  [data-theme="light"] .modal-box { background: #ffffff; }
+  [data-theme="modern"] .modal-box { background: #0f172a; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; margin-bottom: 10px; gap: 8px; }
+  .modal-head-right { display: flex; align-items: center; gap: 8px; }
+  .modal-title { font-size: clamp(17px, 2.2vw, 24px); font-weight: 800; color: var(--accent); }
+  .modal-close { background: var(--btn-bg); color: var(--btn-text); padding: 8px 14px; font-size: clamp(13px, 1.4vw, 16px); border-radius: 8px; }
+
+  .tool-icon-btn {
+    width: 42px; height: 42px; padding: 0;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 2px solid var(--warn);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tool-icon-btn svg { width: 22px; height: 22px; pointer-events: none; }
+  .tool-icon-btn.disabled-tool {
+    opacity: 0.35;
+    color: var(--muted);
+    background: var(--surface-sub);
+    border-color: var(--off);
+    cursor: not-allowed;
+  }
+
+  .stat-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 480px) { .stat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat-item { background: var(--surface-sub); border: 1px solid var(--card-border); border-radius: 8px; padding: 8px 6px; text-align: center; min-width: 0; }
+  .stat-item .s-lbl { font-size: clamp(11px, 1.2vw, 14px); color: var(--muted); text-transform: uppercase; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-item .s-val { font-size: clamp(15px, 2vw, 22px); font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .modal-actions button { padding: 12px 10px; font-size: clamp(13px, 1.5vw, 17px); line-height: 1.25; }
+  .modal-actions .span-2 { grid-column: 1 / -1; }
+  .confirm-text { font-size: clamp(16px, 1.8vw, 20px); line-height: 1.45; color: var(--text); margin-bottom: 16px; }
+  .confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .help-body { display: flex; flex-direction: column; gap: 10px; font-size: clamp(14px, 1.45vw, 17px); line-height: 1.45; color: var(--text); }
+  .help-sec { background: var(--surface-sub); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; }
+  .help-sec h4 { color: var(--accent); font-size: clamp(15px, 1.6vw, 19px); margin-bottom: 5px; }
+  .help-sec p { margin-bottom: 5px; color: var(--help-p); }
+  .help-sec p:last-child { margin-bottom: 0; }
+  .help-formula { background: var(--formula-bg); border-left: 3px solid var(--warn); padding: 6px 8px; border-radius: 6px; font-weight: 700; color: var(--formula-text); margin: 6px 0; font-size: clamp(13px, 1.35vw, 16px); }
+
+  .dbg-warn-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    padding: clamp(16px, 3vw, 36px);
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+  }
+  .dbg-warn-card {
+    width: 100%;
+    max-width: 720px;
+    background: var(--card);
+    border: 2px solid var(--warn);
+    border-radius: 18px;
+    padding: clamp(18px, 3vw, 32px);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+  }
+  .dbg-warn-title {
+    font-size: clamp(22px, 3.4vw, 32px);
+    font-weight: 900;
+    color: var(--warn);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .dbg-warn-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 22px;
+    font-size: clamp(15px, 2vw, 19px);
+    line-height: 1.4;
+  }
+  .dbg-warn-item {
+    background: var(--surface-sub);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .dbg-warn-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .dbg-menu-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 280;
+    background: var(--bg);
+    background-image: var(--bg-grad);
+    padding: clamp(10px, 2vw, 24px);
+    overflow-y: auto;
+  }
+  .dbg-menu-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 24px;
+  }
+  .dbg-top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-card);
+    padding: 12px 16px;
+  }
+  .dbg-unit-title {
+    font-size: clamp(18px, 2.6vw, 26px);
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .dbg-unit-sub {
+    font-size: clamp(12px, 1.5vw, 15px);
+    color: var(--warn);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .dbg-header-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .dbg-section {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-card);
+    padding: clamp(12px, 2vw, 20px);
+    box-shadow: var(--card-shadow);
+  }
+  .dbg-section.locked {
+    opacity: 0.45;
+    pointer-events: none;
+    filter: grayscale(0.4);
+  }
+  .dbg-sec-head {
+    font-size: clamp(15px, 2vw, 20px);
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .dbg-cal-modes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (min-width: 640px) { .dbg-cal-modes { grid-template-columns: 1fr 1fr; } }
+  .dbg-mode-card {
+    background: var(--surface-sub);
+    border: 2px solid var(--card-border);
+    border-radius: var(--radius-btn);
+    padding: 12px;
+  }
+  .dbg-mode-card.active-mode {
+    border-color: var(--accent);
+  }
+  .dbg-cal-status-bar {
+    background: var(--surface-sub);
+    border-left: 4px solid var(--warn);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: clamp(14px, 1.8vw, 17px);
+    font-weight: 700;
+  }
+  .dbg-cal-status-bar.ready {
+    border-left-color: var(--ok);
+    color: var(--ok);
+  }
+  .dbg-abc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .dbg-abc-grid.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 780px) { .dbg-abc-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 560px) {
+    .dbg-abc-grid { grid-template-columns: 1fr; }
+    .dbg-abc-grid.cols-4 { grid-template-columns: 1fr; }
+  }
+  .dbg-pause-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  @media (max-width: 520px) { .dbg-pause-grid { grid-template-columns: 1fr; } }
+  .dbg-metric-box {
+    background: var(--surface-sub);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-btn);
+    padding: 12px 10px;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .dbg-metric-box:active {
+    transform: scale(0.98);
+  }
+  .dbg-metric-box.info-active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-bg);
+  }
+  .dbg-metric-box.over-lim {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+  .dbg-metric-box.total-box {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+  .dbg-metric-box.total-box .dbg-metric-val {
+    color: var(--ok);
+  }
+  .dbg-metric-box.pause-box {
+    border-color: var(--warn);
+  }
+  .dbg-metric-box.pause-box .dbg-metric-val {
+    color: var(--warn);
+  }
+  .dbg-metric-lbl {
+    font-size: clamp(12px, 1.5vw, 15px);
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .dbg-info-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 900;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    flex-shrink: 0;
+  }
+  .dbg-hint-bar {
+    display: none;
+    margin-top: 10px;
+    background: var(--surface-sub);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: clamp(13px, 1.6vw, 16px);
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .dbg-hint-bar.visible {
+    display: block;
+  }
+  .dbg-metric-val {
+    font-size: clamp(22px, 3.2vw, 34px);
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .dbg-metric-box.over-lim .dbg-metric-val {
+    color: var(--err);
+  }
+  .dbg-params-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 720px) { .dbg-params-grid { grid-template-columns: 1fr 1fr; } }
+  .dbg-param-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--surface-sub);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-btn);
+    padding: 10px 12px;
+  }
+
+  .cal-fullscreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 20px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+  }
+  .cal-fullscreen:active {
+    filter: brightness(0.94);
+  }
+  .cal-fullscreen.step-wait {
+    background: linear-gradient(160deg, #d97706 0%, #b45309 100%);
+    color: #ffffff;
+  }
+  .cal-fullscreen.step-run {
+    background: linear-gradient(160deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+  }
+  .cal-fullscreen.step-done {
+    background: linear-gradient(160deg, #16a34a 0%, #15803d 100%);
+    color: #ffffff;
+  }
+  .cal-fs-cancel {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    background: rgba(15, 23, 42, 0.55);
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 16px;
+    font-weight: 800;
+    z-index: 260;
+  }
+  .cal-fs-badge {
+    font-size: clamp(16px, 2.8vw, 24px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 8px 18px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+  }
+  .cal-fs-desc {
+    font-size: clamp(20px, 3.8vw, 34px);
+    font-weight: 700;
+    line-height: 1.35;
+    max-width: 780px;
+    margin-bottom: 28px;
+  }
+  .cal-fs-action {
+    font-size: clamp(28px, 5.5vw, 52px);
+    font-weight: 900;
+    padding: 18px 36px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.22);
+    border: 3px solid #ffffff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    animation: pulseCal 1.3s infinite;
+  }
+  .cal-fs-live {
+    margin-top: 22px;
+    font-size: clamp(15px, 2.5vw, 22px);
+    font-weight: 700;
+    opacity: 0.92;
+  }
+  @keyframes pulseCal {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  .ble-sig { display: none; align-items: flex-end; gap: 3px; }
+  .ble-sig .bar { width: 4px; border-radius: 1px; background: var(--off); }
+  .ble-sig .bar:nth-child(1) { height: 7px; }
+  .ble-sig .bar:nth-child(2) { height: 10px; }
+  .ble-sig .bar:nth-child(3) { height: 13px; }
+  .ble-sig .bar:nth-child(4) { height: 16px; }
+  .ble-sig.lvl-1 .bar:nth-child(1) { background: var(--err); }
+  .ble-sig.lvl-2 .bar:nth-child(-n+2) { background: var(--warn); }
+  .ble-sig.lvl-3 .bar:nth-child(-n+3) { background: var(--ok); }
+  .ble-sig.lvl-4 .bar { background: var(--ok); }
+</style>
+</head>
+<body>
+
+<div id="savedToast" class="saved-toast" role="button" tabindex="0" onclick="toggleSavedDisplayMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSavedDisplayMode();}">ЗБЕРЕЖЕНО</div>
+
+<div class="top-bar">
+  <div id="connBadge" class="badge off">НЕМАЄ ЗВ'ЯЗКУ З КОНТРОЛЛЕРОМ!</div>
+  <div id="bleSigBadge" class="badge ble-sig">
+    <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    <span id="bleSigVal" style="margin-left:5px;">-- dBm</span>
+  </div>
+  <div id="envBadge" class="badge env">РЕЖИМ: АВТО</div>
+  <div id="savedBadge" class="badge on clickable-badge" style="display:none;" role="button" tabindex="0" onclick="toggleSavedDisplayMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSavedDisplayMode();}">ЗБЕРЕЖЕНО</div>
+  <div id="slvBadge" class="badge">SLAVE: --</div>
+  <div class="top-actions">
+    <button type="button" id="helpBtn" class="icon-only-btn help-btn" onclick="openHelpModal('main')" aria-label="Довідка" title="Довідка">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+    </button>
+    <button type="button" id="muteBtn" class="icon-only-btn sound-btn" onclick="toggleMute()" aria-label="ЗВУК: ВКЛ" title="ЗВУК: ВКЛ">
+      <svg id="iconSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="iconSoundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+    <button type="button" id="cfgBtn" class="icon-only-btn gear-btn" onclick="toggleCfg()" aria-label="Налаштування" title="Налаштування">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<div id="alarmBanner" class="alarm-box">ТРИВОГА!</div>
+
+<div class="grid-main">
+  <div class="card spd">
+    <div class="lbl" id="lblSpd">Швидкість</div>
+    <div class="val" id="vSpd">0</div>
+    <div class="sub" id="subSpd">км/год</div>
+  </div>
+  <div class="card">
+    <div class="lbl" id="lblArea">Засіяно</div>
+    <div class="val" id="vArea">0 га</div>
+    <div class="sub" id="vDist">Дист: 0 м</div>
+  </div>
+  <div class="card">
+    <div class="lbl" id="lblSeeds">Всього насіння</div>
+    <div class="val" id="vSeeds">0</div>
+    <div class="sub" id="vSha">Густота: 0 тис/га</div>
+  </div>
+  <div class="card">
+    <div class="lbl" id="lblNorm">Норма / Двійники</div>
+    <div class="val" id="vNorm">5.0</div>
+    <div class="sub" id="vDbl">Дв: 0 | Тр: 0</div>
+  </div>
+</div>
+
+<div class="section-title" id="secSeedTitle">Сошники (Висів 1..8 — натисніть для деталей)</div>
+<div class="rows-grid" id="seedRows"></div>
+
+<div class="section-title" id="secGearTitle">Шестерні (Привід 1..8 — натисніть для деталей)</div>
+<div class="rows-grid" id="gearRows"></div>
+
+<div class="btns">
+  <button type="button" id="calBtn" class="primary" onclick="startCalibrationFlow()">КАЛІБРОВКА 10м</button>
+  <button type="button" id="testBeepBtn" onclick="testBeep()">ТЕСТ ЗВУКУ</button>
+  <button type="button" id="saveBtn" class="success" onclick="sendCmd('SAVE')">ЗБЕРЕГТИ СТАТИСТИКУ ПОЛЯ</button>
+  <button type="button" id="resetBtn" class="danger" onclick="openResetModal()">СКИНУТИ СТАТИСТИКУ ПОЛЯ</button>
+</div>
+
+<div id="cfgPanel" class="cfg-panel" style="display:none;">
+  <div id="connBlock">
+    <div class="section-title" id="connSecTitle" style="margin-top:0;">Підключення до контролера</div>
+    <div class="cfg-row">
+      <span class="cfg-lbl" id="lblConnMode">Спосіб зв'язку:</span>
+      <div class="lang-group">
+        <button type="button" class="lang-btn" id="modeBtn_wifi" onclick="setConnMode('wifi')">Wi-Fi (IP)</button>
+        <button type="button" class="lang-btn" id="modeBtn_usb" onclick="setConnMode('usb')">USB OTG</button>
+        <button type="button" class="lang-btn" id="modeBtn_bt" onclick="setConnMode('bt')">Bluetooth</button>
+      </div>
+    </div>
+    <div class="cfg-row" id="wifiIpRow">
+      <span class="cfg-lbl" id="lblWifiIp">IP-адреса роутера:</span>
+      <div class="ip-box">
+        <input type="text" id="inWifiIp" value="192.168.1.1" placeholder="192.168.1.1" onkeydown="if(event.key==='Enter') saveConnSettings()">
+        <button type="button" class="primary" id="saveIpBtn" onclick="saveConnSettings()" style="padding:12px 14px;">OK</button>
+      </div>
+    </div>
+    <div class="cfg-row" id="usbBaudRow" style="display:none;">
+      <span class="cfg-lbl" id="lblUsbBaud">Швидкість USB (Baud):</span>
+      <div class="ip-box">
+        <select id="inUsbBaud" onchange="saveConnSettings()" style="min-width:130px;">
+          <option value="9600">9600</option>
+          <option value="57600">57600</option>
+          <option value="115200" selected>115200</option>
+        </select>
+        <button type="button" class="primary" id="usbReconnBtn" onclick="reconnectUsb()" style="padding:12px 14px;">USB</button>
+      </div>
+    </div>
+    <div class="cfg-row" id="btDeviceRow" style="display:none;">
+      <span class="cfg-lbl" id="lblBtDevice">Bluetooth-пристрій:</span>
+      <div class="ip-box">
+        <select id="inBtDevice" onchange="saveConnSettings()" style="min-width:165px;">
+          <option value="">-- Оберіть пристрій --</option>
+        </select>
+        <button type="button" class="primary" id="btScanBtn" onclick="refreshBtDevices(true)" style="padding:12px 14px;">↻</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" id="cfgTitle">Параметри посіву</div>
+  <div class="cfg-row">
+    <span class="cfg-lbl" id="lblTheme">Тема оформлення:</span>
+    <div class="lang-group">
+      <button type="button" class="lang-btn" id="themeBtn_dark" onclick="setTheme('dark')">Темна</button>
+      <button type="button" class="lang-btn" id="themeBtn_light" onclick="setTheme('light')">Світла</button>
+      <button type="button" class="lang-btn" id="themeBtn_modern" onclick="setTheme('modern')">Модерн</button>
+    </div>
+  </div>
+  <div class="cfg-row">
+    <span class="cfg-lbl" id="lblLang">Мова інтерфейсу:</span>
+    <div class="lang-group">
+      <button type="button" class="lang-btn" id="langBtn_uk" onclick="setLanguage('uk')">UA</button>
+      <button type="button" class="lang-btn" id="langBtn_ru" onclick="setLanguage('ru')">RU</button>
+      <button type="button" class="lang-btn" id="langBtn_en" onclick="setLanguage('en')">EN</button>
+    </div>
+  </div>
+  <div class="cfg-row">
+    <span class="cfg-lbl" id="lblCrop">Культура:</span>
+    <select id="inCrop" onchange="onSelectChange('inCrop', 'CROP', this.value)">
+      <option value="0" id="optCrop0">Соняшник (8мс)</option>
+      <option value="1" id="optCrop1">Кукурудза (10мс)</option>
+      <option value="2" id="optCrop2">Соя / Буряк (6мс)</option>
+      <option value="3" id="optCrop3">Вручну (Custom)</option>
+    </select>
+  </div>
+  <div class="cfg-row">
+    <span class="cfg-lbl" id="lblCfgNorm">Норма (шт/м):</span>
+    <div class="stepper">
+      <button type="button" class="step-btn" onclick="stepParam('inNorm', -0.1)">−</button>
+      <div class="step-val" id="inNorm">5.0</div>
+      <button type="button" class="step-btn" onclick="stepParam('inNorm', 0.1)">+</button>
+    </div>
+  </div>
+  <div class="cfg-row">
+    <span class="cfg-lbl" id="lblCfgWidth">Ширина захвату (м):</span>
+    <div class="stepper">
+      <button type="button" class="step-btn" onclick="stepParam('inWidth', -0.1)">−</button>
+      <div class="step-val" id="inWidth">5.6</div>
+      <button type="button" class="step-btn" onclick="stepParam('inWidth', 0.1)">+</button>
+    </div>
+  </div>
+  <div class="cfg-row">
+    <span class="cfg-lbl" id="lblCfgDbl">Поріг двійника (мс):</span>
+    <div class="stepper">
+      <button type="button" class="step-btn" onclick="stepParam('inDbl', -0.1)">−</button>
+      <div class="step-val" id="inDbl">--</div>
+      <button type="button" class="step-btn" onclick="stepParam('inDbl', 0.1)">+</button>
+    </div>
+  </div>
+  <div class="cfg-row">
+    <span class="cfg-lbl" id="lblCfgLim">Ліміт двійників (%):</span>
+    <div class="stepper">
+      <button type="button" class="step-btn" onclick="stepParam('inLim', -1)">−</button>
+      <div class="step-val" id="inLim">--</div>
+      <button type="button" class="step-btn" onclick="stepParam('inLim', 1)">+</button>
+    </div>
+  </div>
+  <div class="cfg-row" id="cfgLinkRow">
+    <span class="cfg-lbl" id="lblCfgLink">Зв'язок зі SLAVE (I2C):</span>
+    <button type="button" class="toggle-single-btn is-off" id="linkToggleBtn" onclick="toggleLinkMode()">Вимкнено (OFF)</button>
+  </div>
+  <div class="cfg-row">
+    <div>
+      <div class="cfg-lbl" id="lblCfgTeeth">Зубів шестерні валу приводу висівного агрегату (шт/м):</div>
+      <div class="sub" id="teeth10mSub" style="font-size:12px;color:var(--muted);">10м ≈ 0 зубів</div>
+    </div>
+    <div class="stepper">
+      <button type="button" class="step-btn" onclick="stepParam('inTeeth', -0.5)">−</button>
+      <div class="step-val" id="inTeeth">0.0</div>
+      <button type="button" class="step-btn" onclick="stepParam('inTeeth', 0.5)">+</button>
+    </div>
+  </div>
+  <div class="cfg-row">
+    <span class="cfg-lbl" id="lblCfgSlip">Пробуксовка шестерні валу приводу висівного агрегату (%):</span>
+    <div class="stepper">
+      <button type="button" class="step-btn" onclick="stepParam('inSlip', -5)">−</button>
+      <div class="step-val" id="inSlip">25</div>
+      <button type="button" class="step-btn" onclick="stepParam('inSlip', 5)">+</button>
+    </div>
+  </div>
+  <div class="cfg-row">
+    <div>
+      <div class="cfg-lbl" id="lblCfgWheel">Константа колеса (м/імп):</div>
+      <div class="sub" id="wheelImpSub" style="font-size:12px;color:var(--muted);">10м ≈ 87.5 імп</div>
+    </div>
+    <div class="ip-box">
+      <input type="text" id="inWheelConst" inputmode="decimal" value="0.114286" placeholder="0.114286" oninput="onWheelInput()">
+      <button type="button" class="primary" onclick="applyWheelConst()" style="padding:12px 14px;">OK</button>
+    </div>
+  </div>
+
+  <div class="section-title" id="bypSecTitle">Аварійне відключення датчиків швидкості (Bypass)</div>
+  <div class="byp-grid" id="bypassGrid">
+    <button type="button" id="bypBtnL" class="byp-btn byp-on" onclick="toggleSpeedByp(0)">Швидк ЛІВ</button>
+    <button type="button" id="bypBtnR" class="byp-btn byp-on" onclick="toggleSpeedByp(1)">Швидк ПРАВ</button>
+  </div>
+</div>
+
+<div id="calFullscreen" class="cal-fullscreen step-wait" onclick="handleCalFullscreenTap()">
+  <button type="button" id="calFsCancelBtn" class="cal-fs-cancel" onclick="cancelCalibrationFlow(event)">СКАСУВАТИ</button>
+  <div class="cal-fs-badge" id="calFsBadge">КАЛІБРОВКА 10м</div>
+  <div class="cal-fs-desc" id="calFsDesc">Натисніть на екран для старту калібровки всіх датчиків і норм висіву</div>
+  <div class="cal-fs-action" id="calFsAction">СТАРТ 10м</div>
+  <div class="cal-fs-live" id="calFsLive"></div>
+</div>
+
+<div id="helpModal" class="modal-overlay" onclick="if(event.target===this) closeHelpModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="hModalTitle">Довідка по налаштуваннях</div>
+      <button type="button" class="modal-close" id="hModalClose" onclick="closeHelpModal()">ЗАКРИТИ</button>
+    </div>
+    <div class="help-body" id="hModalBody"></div>
+  </div>
+</div>
+
+<div id="rowModal" class="modal-overlay" onclick="if(event.target===this) closeRowModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="mTitle">Секція №1</div>
+      <div class="modal-head-right">
+        <button type="button" id="mDebugToolBtn" class="tool-icon-btn disabled-tool" onclick="onDebugToolClick()" aria-label="Налагодження висівного агрегату" title="Налагодження висівного агрегату (потрібен ключ stm32:1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+            <line x1="2" y1="22" x2="9" y2="15"></line>
+          </svg>
+        </button>
+        <button type="button" class="modal-close" id="mCloseBtn" onclick="closeRowModal()">ЗАКРИТИ</button>
+      </div>
+    </div>
+    <div class="stat-list">
+      <div class="stat-item">
+        <div class="s-lbl" id="mLblSeedSt">Статус висіву</div>
+        <div class="s-val" id="mSeedSt">--</div>
+      </div>
+      <div class="stat-item">
+        <div class="s-lbl" id="mLblGearSt">Статус приводу</div>
+        <div class="s-val" id="mGearSt">--</div>
+      </div>
+      <div class="stat-item">
+        <div class="s-lbl" id="mLblSeeds">Висіяно насіння</div>
+        <div class="s-val" id="mSeeds">0 шт</div>
+      </div>
+      <div class="stat-item">
+        <div class="s-lbl" id="mLblDbls">Двійники / Трійники</div>
+        <div class="s-val" id="mDbls">0 шт (0%)</div>
+      </div>
+      <div class="stat-item">
+        <div class="s-lbl" id="mLblSha">Густота секції</div>
+        <div class="s-val" id="mSha">0 тис/га</div>
+      </div>
+      <div class="stat-item">
+        <div class="s-lbl" id="mLblShare">Частка від загального</div>
+        <div class="s-val" id="mShare">0%</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="mBypSeedBtn" onclick="toggleSelectedSeedByp()">Контроль висіву: УВІМК</button>
+      <button type="button" id="mBypGearBtn" onclick="toggleSelectedGearByp()">Контроль приводу валу: УВІМК</button>
+      <button type="button" id="mFakeCountBtn" class="span-2" onclick="toggleSelectedFakeCount()" style="display:none;">Фейкові лічильники (середнє): ВИМК</button>
+    </div>
+  </div>
+</div>
+
+<div id="dbgWarnScreen" class="dbg-warn-screen">
+  <div class="dbg-warn-card">
+    <div class="dbg-warn-title" id="dbgWarnTitle">УВАГА! ВХІД У НАЛАГОДЖЕННЯ АГРЕГАТУ</div>
+    <div class="dbg-warn-list">
+      <div class="dbg-warn-item" id="dbgWarnItem1">1. Контроль і підрахунки по всіх інших висівних агрегатах будуть тимчасово відключені.</div>
+      <div class="dbg-warn-item" id="dbgWarnItem2">2. На дисплеї контролера відкриється Екран 9 з інформацією про налагодження обраного агрегату.</div>
+      <div class="dbg-warn-item" id="dbgWarnItem3">3. Фізичні кнопки на контролері на час налагодження будуть заблоковані.</div>
+      <div class="dbg-warn-item" id="dbgWarnItem4">4. Підібрані параметри не записуються у EEPROM (лише для механічного налагодження).</div>
+    </div>
+    <div class="dbg-warn-actions">
+      <button type="button" id="dbgWarnCancelBtn" onclick="closeDebugWarning()">СКАСУВАТИ</button>
+      <button type="button" class="warn" id="dbgWarnConfirmBtn" onclick="confirmEnterDebugMenu()">ПІДТВЕРДИТИ І ВВІЙТИ</button>
+    </div>
+  </div>
+</div>
+
+<div id="dbgMenuScreen" class="dbg-menu-screen">
+  <div class="dbg-menu-wrap">
+    <div class="dbg-top-header">
+      <div>
+        <div class="dbg-unit-title" id="dbgMenuTitle">НАЛАГОДЖЕННЯ ВИСІВНОГО АГРЕГАТУ №1</div>
+        <div class="dbg-unit-sub" id="dbgMenuSub">ІНШІ АГРЕГАТИ ІГНОРУЮТЬСЯ • КНОПКИ МК ЗАБЛОКОВАНО • БЕЗ EEPROM</div>
+      </div>
+      <div class="dbg-header-btns">
+        <button type="button" id="dbgHelpBtn" class="icon-only-btn help-btn" onclick="openHelpModal('debug')" aria-label="Довідка по налагодженню" title="Довідка по налагодженню">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </button>
+        <button type="button" class="warn" id="dbgResetTestBtn" onclick="resetDebugTest()">СКИНУТИ ЗАМІР</button>
+        <button type="button" class="danger" id="dbgExitBtn" onclick="exitDebugMenu()">ЗАВЕРШИТИ І ВИЙТИ</button>
+      </div>
+    </div>
+
+    <div class="dbg-section">
+      <div class="dbg-sec-head" id="dbgCalTitle">КАЛІБРОВКА ШВИДКОСТІ ТА ПРИВОДУ</div>
+      <div class="dbg-cal-modes">
+        <div class="dbg-mode-card" id="dbgModeCardDrive">
+          <div style="font-weight:800; margin-bottom:8px;" id="dbgDriveCardTitle">1. Фіксований проїзд / прокручування</div>
+          <div class="ip-box" style="margin-bottom:10px;">
+            <span id="dbgDriveMetersLbl" style="font-weight:700;">Дистанція (м):</span>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="stepDbgMeters(-1)">−</button>
+              <div class="step-val" id="dbgCalMetersVal">10.0</div>
+              <button type="button" class="step-btn" onclick="stepDbgMeters(1)">+</button>
+            </div>
+          </div>
+          <button type="button" class="primary" id="dbgDriveActionBtn" style="width:100%;" onclick="toggleDbgDriveCal()">СТАРТ ПРОЇЗДУ</button>
+        </div>
+
+        <div class="dbg-mode-card" id="dbgModeCardBench">
+          <div style="font-weight:800; margin-bottom:8px;" id="dbgBenchCardTitle">2. Стенд (зуби шестерні / оберти диска)</div>
+          <div class="ip-box" style="margin-bottom:8px; justify-content:space-between;">
+            <span id="dbgBenchTeethLbl" style="font-weight:700;">Зубів на оберт:</span>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="stepDbgBenchTeeth(-1)">−</button>
+              <div class="step-val" id="dbgBenchTeethVal">28</div>
+              <button type="button" class="step-btn" onclick="stepDbgBenchTeeth(1)">+</button>
+            </div>
+          </div>
+          <div class="ip-box" style="margin-bottom:10px; justify-content:space-between;">
+            <span id="dbgBenchMetersLbl" style="font-weight:700;">Метрів / оберт:</span>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="stepDbgBenchMeters(-0.1)">−</button>
+              <div class="step-val" id="dbgBenchMetersVal">1.0</div>
+              <button type="button" class="step-btn" onclick="stepDbgBenchMeters(0.1)">+</button>
+            </div>
+          </div>
+          <button type="button" class="success" id="dbgBenchApplyBtn" style="width:100%;" onclick="applyDbgBenchCal()">ЗАСТОСУВАТИ СТЕНД</button>
+        </div>
+      </div>
+
+      <div class="dbg-cal-status-bar" id="dbgCalStatus">
+        Калібровку ще не виконано — пункти А, В, С заблоковані.
+      </div>
+    </div>
+
+    <div class="dbg-section locked" id="dbgSecA">
+      <div class="dbg-sec-head" id="dbgTitleA">А). ЗАГАЛЬНА КІЛЬКІСТЬ</div>
+      <div class="dbg-abc-grid cols-4">
+        <div class="dbg-metric-box" id="dbgBoxA1" role="button" tabindex="0" onclick="toggleDbgMetricHint('A', 'a1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDbgMetricHint('A','a1');}">
+          <div class="dbg-metric-lbl"><span id="dbgLblA1">1. Одиночні насінини</span><span class="dbg-info-dot">?</span></div>
+          <div class="dbg-metric-val" id="dbgValA1">0</div>
+        </div>
+        <div class="dbg-metric-box" id="dbgBoxA2" role="button" tabindex="0" onclick="toggleDbgMetricHint('A', 'a2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDbgMetricHint('A','a2');}">
+          <div class="dbg-metric-lbl"><span id="dbgLblA2">2. Двійники (подій)</span><span class="dbg-info-dot">?</span></div>
+          <div class="dbg-metric-val" id="dbgValA2">0</div>
+        </div>
+        <div class="dbg-metric-box" id="dbgBoxA3" role="button" tabindex="0" onclick="toggleDbgMetricHint('A', 'a3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDbgMetricHint('A','a3');}">
+          <div class="dbg-metric-lbl"><span id="dbgLblA3">3. Трійники (подій)</span><span class="dbg-info-dot">?</span></div>
+          <div class="dbg-metric-val" id="dbgValA3">0</div>
+        </div>
+        <div class="dbg-metric-box total-box" id="dbgBoxA4" role="button" tabindex="0" onclick="toggleDbgMetricHint('A', 'a4')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDbgMetricHint('A','a4');}">
+          <div class="dbg-metric-lbl"><span id="dbgLblA4">4. Всього зернин (1+1+1)</span><span class="dbg-info-dot">?</span></div>
+          <div class="dbg-metric-val" id="dbgValA4">0</div>
+        </div>
+      </div>
+
+      <div class="dbg-pause-grid">
+        <div class="dbg-metric-box pause-box" id="dbgBoxP1" role="button" tabindex="0" onclick="toggleDbgMetricHint('A', 'p1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDbgMetricHint('A','p1');}">
+          <div class="dbg-metric-lbl"><span id="dbgLblP1">Остання пауза між зернинами (мс)</span><span class="dbg-info-dot">?</span></div>
+          <div class="dbg-metric-val" id="dbgValP1">--</div>
+        </div>
+        <div class="dbg-metric-box pause-box" id="dbgBoxP2" role="button" tabindex="0" onclick="toggleDbgMetricHint('A', 'p2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDbgMetricHint('A','p2');}">
+          <div class="dbg-metric-lbl"><span id="dbgLblP2">Середня пауза між зернинами (мс)</span><span class="dbg-info-dot">?</span></div>
+          <div class="dbg-metric-val" id="dbgValP2">--</div>
+        </div>
+      </div>
+
+      <div class="dbg-hint-bar" id="dbgHintA"></div>
+    </div>
+
+    <div class="dbg-section locked" id="dbgSecB">
+      <div class="dbg-sec-head" id="dbgTitleB">В). КІЛЬКІСТЬ НА 1 МЕТР</div>
+      <div class="dbg-abc-grid">
+        <div class="dbg-metric-box" id="dbgBoxB1" role="button" tabindex="0" onclick="toggleDbgMetricHint('B', 'b1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDbgMetricHint('B','b1');}">
+          <div class="dbg-metric-lbl"><span id="dbgLblB1">1. Одиночні (шт/м)</span><span class="dbg-info-dot">?</span></div>
+          <div class="dbg-metric-val" id="dbgValB1">0.0</div>
+        </div>
+        <div class="dbg-metric-box" id="dbgBoxB2" role="button" tabindex="0" onclick="toggleDbgMetricHint('B', 'b2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDbgMetricHint('B','b2');}">
+          <div class="dbg-metric-lbl"><span id="dbgLblB2">2. Двійники (шт/м)</span><span class="dbg-info-dot">?</span></div>
+          <div class="dbg-metric-val" id="dbgValB2">0.0</div>
+        </div>
+        <div class="dbg-metric-box" id="dbgBoxB3" role="button" tabindex="0" onclick="toggleDbgMetricHint('B', 'b3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDbgMetricHint('B','b3');}">
+          <div class="dbg-metric-lbl"><span id="dbgLblB3">3. Трійники (шт/м)</span><span class="dbg-info-dot">?</span></div>
+          <div class="dbg-metric-val" id="dbgValB3">0.0</div>
+        </div>
+      </div>
+      <div class="dbg-hint-bar" id="dbgHintB"></div>
+    </div>
+
+    <div class="dbg-section locked" id="dbgSecC">
+      <div class="dbg-sec-head" id="dbgTitleC">С). ПІДБОР ПАРАМЕТРУ (БЕЗ EEPROM)</div>
+      <div class="dbg-params-grid">
+        <div class="dbg-param-item">
+          <span class="cfg-lbl" id="dbgLblC1">1. Поріг двійника (мс):</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepDbgParam('dblMs', -0.1)">−</button>
+            <div class="step-val" id="dbgValC1">8.0</div>
+            <button type="button" class="step-btn" onclick="stepDbgParam('dblMs', 0.1)">+</button>
+          </div>
+        </div>
+        <div class="dbg-param-item">
+          <span class="cfg-lbl" id="dbgLblC2">2. Поріг трійника (мс):</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepDbgParam('trpMs', -0.1)">−</button>
+            <div class="step-val" id="dbgValC2">8.0</div>
+            <button type="button" class="step-btn" onclick="stepDbgParam('trpMs', 0.1)">+</button>
+          </div>
+        </div>
+        <div class="dbg-param-item">
+          <span class="cfg-lbl" id="dbgLblC3">3. Ліміт двійників (%):</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepDbgParam('dblLim', -1)">−</button>
+            <div class="step-val" id="dbgValC3">15</div>
+            <button type="button" class="step-btn" onclick="stepDbgParam('dblLim', 1)">+</button>
+          </div>
+        </div>
+        <div class="dbg-param-item">
+          <span class="cfg-lbl" id="dbgLblC4">4. Ліміт трійників (%):</span>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepDbgParam('trpLim', -1)">−</button>
+            <div class="step-val" id="dbgValC4">5</div>
+            <button type="button" class="step-btn" onclick="stepDbgParam('trpLim', 1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="resetModal" class="modal-overlay" onclick="if(event.target===this) closeResetModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="rModalTitle" style="color: var(--err);">Скидання статистики</div>
+      <button type="button" class="modal-close" id="rModalCancelTop" onclick="closeResetModal()">СКАСУВАТИ</button>
+    </div>
+    <div class="confirm-text" id="rModalText">
+      Точно обнулити статистику поля (гектари, насіння, двійники)?
+    </div>
+    <div class="confirm-btns">
+      <button type="button" id="rModalNoBtn" onclick="closeResetModal()">НІ, ЗАЛИШИТИ</button>
+      <button type="button" class="danger" id="rModalYesBtn" onclick="executeReset()">ТАК, ОБНУЛИТИ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  uk: {
+    pageTitle: 'Монітор висіву сівалки',
+    envRouter: 'РЕЖИМ: РОУТЕР (CGI)',
+    envApk: 'РЕЖИМ: ANDROID APK',
+    envBrowser: 'РЕЖИМ: БРАУЗЕР (IP)',
+    connOffRouter: "НЕМАЄ ЗВ'ЯЗКУ З КОНТРОЛЛЕРОМ (РОУТЕР)!",
+    connOnRouter: "РОУТЕР: ЗВ'ЯЗОК ВСТАНОВЛЕНО",
+    connOffWifi: "НЕМАЄ ЗВ'ЯЗКУ ПО WI-FI ({ip})!",
+    connOnWifi: "WI-FI: ПІДКЛЮЧЕНО ({ip})",
+    connOffUsb: "НЕМАЄ ЗВ'ЯЗКУ ПО USB OTG!",
+    connOnUsb: "USB OTG: ПІДКЛЮЧЕНО",
+    connOffBt: "BLUETOOTH: НЕ ПІДКЛЮЧЕНО",
+    connBtDisabled: "УВІМКНІТЬ BLUETOOTH!",
+    connOnBt: "BLUETOOTH: ПІДКЛЮЧЕНО",
+    btSelectPlaceholder: "-- Оберіть пристрій --",
+    connSecTitle: "Підключення до контролера",
+    lblConnMode: "Спосіб зв'язку:",
+    modeWifi: "Wi-Fi (IP)",
+    modeUsb: "USB OTG",
+    modeBt: "Bluetooth",
+    lblWifiIp: "IP-адреса роутера:",
+    lblUsbBaud: "Швидкість USB (Baud):",
+    lblBtDevice: "Bluetooth-пристрій:",
+    saved: 'ЗБЕРЕЖЕНО',
+    slvOff: 'SLAVE: OFF',
+    slvOn: 'SLAVE: ONLINE ({q}/м)',
+    slvErr: "SLAVE: НЕМАЄ ЗВ'ЯЗКУ",
+    helpAria: 'Довідка',
+    dbgHelpAria: 'Довідка по налагодженню агрегату',
+    helpTitle: 'Довідка по налаштуваннях',
+    dbgHelpTitle: 'Довідка: послідовність налагодження агрегату',
+    dbgHelpHtml: `
+      <div class="help-sec">
+        <h4>Крок 1. Вибір та калібровка приводу/шляху (обов'язково)</h4>
+        <p>Без виконаної калібровки блоки <b>А</b>, <b>В</b> та <b>С</b> заблоковані. Оберіть один із двох способів:</p>
+        <p>• <b>1) Фіксований проїзд / прокручування:</b> задайте дистанцію в метрах (наприклад, <b>10.0 м</b>), натисніть <b>«СТАРТ ПРОЇЗДУ»</b>, проїдьте/прокрутіть обрану відстань та натисніть <b>«СТОП ПРОЇЗДУ (ФІНІШ)»</b>.</p>
+        <p>• <b>2) Стенд (зуби шестерні / оберти диска):</b> коли сівалка стоїть на місці, вкажіть кількість зубів на 1 оберт та метрів на 1 оберт диска/приводу, потім натисніть <b>«ЗАСТОСУВАТИ СТЕНД»</b>.</p>
+      </div>
+      <div class="help-sec">
+        <h4>Крок 2. Тестовий прогін та зчитування показників (А та В)</h4>
+        <p>Пропустіть насіння через обраний агрегат (на стенді або під час прокручування):</p>
+        <p>• <b>Блок А (Загальна кількість):</b> показує 1) чисті одиночні насінини, 2) кількість подій двійників, 3) кількість подій трійників, 4) загальну кількість усіх зернин (одинарні + двійники + трійники).</p>
+        <p>• <b>Індикатор паузи (мс):</b> показує реальну <b>останню</b> та <b>середню паузу (мс)</b> між прольотом сусідніх зернин — орієнтуйтеся на ці цифри при підборі порогів.</p>
+        <p>• <b>Блок В (Кількість на 1 метр):</b> показує фактичну щільність одиночних, двійників і трійників на 1 м шляху/приводу.</p>
+      </div>
+      <div class="help-sec">
+        <h4>Крок 3. Підбір порогів по довжині паузи між зернинами (Блок С)</h4>
+        <p>1) <b>Поріг двійника (мс)</b> та <b>Поріг трійника (мс)</b> (крок <b>0.1 мс</b>, мінімум <b>0.1 мс</b>) визначають критичну <b>довжину паузи між зернинами</b>, а не довжину самого імпульсу.</p>
+        <p>• <b>Приклад:</b> якщо між одиночними зернинами пауза становить <b>10–20 мс</b>, а при здвоєнні пауза між зернинами скорочується до <b>0.1–8.0 мс</b> — встановіть поріг <b>8.0 мс</b>.</p>
+        <p>2) Налаштуйте <b>Ліміт двійників (%)</b> та <b>Ліміт трійників (%)</b> для візуального контролю перевищення під час тесту.</p>
+        <p>3) Натисніть <b>«СКИНУТИ ЗАМІР»</b> та повторіть тестовий прогін для перевірки результату. Дані в <b>EEPROM не записуються</b>.</p>
+      </div>
+      <div class="help-sec">
+        <h4>Крок 4. Завершення налагодження</h4>
+        <p>Після завершення механічного підбору натисніть <b>«ЗАВЕРШИТИ І ВИЙТИ»</b> — контролер вийде з Екрана 9, розблокує фізичні кнопки та повернеться до звичайної роботи.</p>
+      </div>
+    `,
+    helpHtml: `
+      <div class="help-sec">
+        <h4>1. Автоматична «КАЛІБРОВКА 10м» (найточніший спосіб)</h4>
+        <p>При заміні колеса чи шестерні датчика швидкості не обов'язково рахувати вручну:</p>
+        <p>1) Відміряйте на землі рулеткою рівно <b>10 метрів</b> (дві мітки).</p>
+        <p>2) Під'їдьте до першої мітки і натисніть <b>«КАЛІБРОВКА 10м»</b> — відкриється вікно-кнопка на весь екран <b>«СТАРТ 10м»</b>. Натисніть будь-де по екрану.</p>
+        <p>3) Проїдьте рівно 10 м до другої мітки і знову натисніть будь-де по екрану <b>«СТОП 10м (ФІНІШ)»</b>.</p>
+        <p>Система сама обчислить нову константу колеса, фактичну норму висіву та кількість зубів шестерні валу приводу.</p>
+      </div>
+      <div class="help-sec">
+        <h4>2. Ручний розрахунок «Константа колеса (м/імп)»</h4>
+        <p>Якщо ви змінили колесо на інший діаметр або поставили шестерню з іншою кількістю зубів (наприклад, 10 замість 28):</p>
+        <div class="help-formula">Константа (м/імп) = Довжина кола колеса (м) / Кількість зубів шестерні</div>
+        <p><b>Приклад:</b> довжина кола колеса по протектору = <b>3.2 м</b>, нова шестерня має <b>10 зубів</b> → 3.2 / 10 = <b>0.320000</b>. Впишіть це число та натисніть <b>OK</b>. Підказка знизу покаже очікувану кількість імпульсів на 10 метрів.</p>
+      </div>
+      <div class="help-sec">
+        <h4>3. Культура та Поріг двійника (мс)</h4>
+        <p><b>Культура</b> задає стандартний мінімальний інтервал між двома насінинами: Соняшник (8.0 мс), Кукурудза (10.0 мс), Соя/Буряк (6.0 мс).</p>
+        <p>Якщо дві насінини пролетіли швидше вказаного часу, система рахує їх як <b>двійник</b> (або трійник). Зменште поріг, якщо на високій швидкості з'являються хибні двійники.</p>
+      </div>
+      <div class="help-sec">
+        <h4>4. Норма, Ширина захвату та Ліміт двійників</h4>
+        <p><b>Норма (шт/м):</b> цільова кількість насінин на 1 метр рядка. При перевищенні норми на 40% вмикається попередження про перевитрату.</p>
+        <p><b>Ширина захвату (м):</b> робоча ширина всієї сівалки (наприклад, 8 рядків × 0.7 м = <b>5.6 м</b>). Впливає на підрахунок засіяної площі (га).</p>
+        <p><b>Ліміт двійників (%):</b> допустимий відсоток двійників/трійників. При перевищенні вмикається сигнал тривоги (0 = контроль вимкнено).</p>
+      </div>
+      <div class="help-sec">
+        <h4>5. Контроль шестерень валу приводу (SLAVE)</h4>
+        <p><b>Зв'язок зі SLAVE:</b> вмикає контроль обертання валів висівних апаратів.</p>
+        <p><b>Зубів шестерні валу приводу висівного агрегату (шт/м):</b> скільки зубів шестерні проходить повз датчик за 1 метр руху сівалки (автоматично вираховується під час проїзду 10 м).</p>
+        <p><b>Пробуксовка шестерні (%):</b> на скільки відсотків фактичні оберти валу можуть впасти відносно швидкості руху, перш ніж спрацює аварія пробуксовки або зупинки валу.</p>
+      </div>
+      <div class="help-sec">
+        <h4>6. Аварійне відключення датчиків (Bypass)</h4>
+        <p>Якщо в полі вийшов з ладу датчик сошника чи приводу валу — натисніть на картку потрібного ряду (1..8) у блоках <b>«Сошники»</b> або <b>«Шестерні»</b> на головному екрані та переведіть його в <b>Bypass</b>. Сівалка продовжить роботу без хибних тривог, а статистику вимкненого ряду можна дораховувати за середнім значенням активних рядків (кнопка «Фейкові лічильники»).</p>
+        <p>Якщо вийшов з ладу один із датчиків швидкості на колесі, система автоматично перемкнеться на справний або його можна вимкнути кнопками <b>Швидк ЛІВ / Швидк ПРАВ</b>.</p>
+      </div>
+      <div class="help-sec">
+        <h4>7. Збереження та скидання статистики поля</h4>
+        <p>Після повної зупинки сівалки (через 5 секунд) контролер <b>автоматично</b> зберігає засіяні гектари та насіння в енергонезалежну пам'ять. Також можна натиснути <b>«ЗБЕРЕГТИ СТАТИСТИКУ ПОЛЯ»</b> вручну перед вимкненням живлення.</p>
+      </div>
+    `,
+    soundOn: 'ЗВУК: ВКЛ',
+    soundMute: 'ЗВУК: ВИМК (MUTE)',
+    settingsAria: 'Налаштування',
+    alarmDefault: 'ТРИВОГА!',
+    alarms: [
+      '',
+      'АВАРІЯ ПРИВОДУ ШЕСТЕРНІ!',
+      'ЗАБИВАННЯ СОШНИКА!',
+      'ПРОКОВЗУВАННЯ КОЛІС L/R (>10%)!',
+      'ПЕРЕВИЩЕНО ЛІМІТ ДВІЙНИКІВ!',
+      'ПРОБУКСОВКА ШЕСТЕРНІ!',
+      'ВІДМОВА ЛІВОГО ДАТЧИКА (ПЕРЕМКНУТО НА R)!',
+      'ВІДМОВА ПРАВОГО ДАТЧИКА ШВИДКОСТІ!',
+      'ПЕРЕВИТРАТА НАСІННЯ НА СОШНИКУ!',
+      "ВТРАЧЕНО ЗВ'ЯЗОК ЗІ SLAVE (I2C)!"
+    ],
+    almGearStop: 'СТОП ШЕСТЕРНІ №{rows}!',
+    almGearSlip: 'ПРОБУКСОВКА ШЕСТЕРНІ №{rows}!',
+    almClogRows: 'ЗАБИВАННЯ СОШНИКА №{rows}!',
+    almOverseedRows: 'ПЕРЕВИТРАТА НАСІННЯ СОШНИК №{rows}!',
+    almWheelL: 'ВІДМОВА ЛІВОГО ДАТЧИКА (ПЕРЕМКНУТО НА R)!',
+    almWheelR: 'ВІДМОВА ПРАВОГО ДАТЧИКА ШВИДКОСТІ!',
+    almWheelSlip: 'ПРОКОВЗУВАННЯ КОЛІС L/R (>10%)!',
+    lblSpd: 'Швидкість',
+    subSpd: 'км/год',
+    lblArea: 'Засіяно',
+    areaUnit: 'га',
+    distFmt: 'Дист: {v} м',
+    lblSeeds: 'Всього насіння',
+    shaFmt: 'Густота: {v} тис/га',
+    lblNorm: 'Норма / Двійники',
+    dblFmt: 'Дв: {b} | Тр: {t}',
+    secSeedTitle: 'Сошники (Висів 1..8 — натисніть для деталей)',
+    secGearTitle: 'Шестерні (Привід 1..8 — натисніть для деталей)',
+    coulterNum: 'Сошник {n}',
+    driveNum: 'Привід {n}',
+    cntFmt: '{y} шт (д:{j})',
+    stShort: ['ОЧІК', 'НОРМА', 'СТОП', 'ЗАБИТО!', 'ПЕРЕВИТР', 'БАЙПАС'],
+    gShort: ['ВИМК', 'ОК', 'СТОП!', 'БУКС!', 'БАЙПАС'],
+    cal0: 'КАЛІБРОВКА 10м',
+    cal1: 'СТАРТ 10м (НАТИСНИ)',
+    cal2: 'СТОП 10м (ФІНІШ)',
+    calFsBadge: 'КАЛІБРОВКА 10м',
+    calFsWaitDesc: 'Натисніть на екран для старту калібровки всіх датчиків і норм висіву',
+    calFsWaitAct: 'СТАРТ 10м',
+    calFsRunDesc: 'Натисніть на екран через 10 метрів для завершення калібровки',
+    calFsRunAct: 'СТОП 10м (ФІНІШ)',
+    calFsLiveFmt: 'Насіння: {s} шт | Зубів/м: {q}',
+    calFsDoneTitle: 'КАЛІБРОВКУ ЗАВЕРШЕНО!',
+    calFsDoneDesc: 'Нові параметри колеса та норми висіву збережено',
+    testBeep: 'ТЕСТ ЗВУКУ',
+    saveBtn: 'ЗБЕРЕГТИ СТАТИСТИКУ ПОЛЯ',
+    resetBtn: 'СКИНУТИ СТАТИСТИКУ ПОЛЯ',
+    cfgTitle: 'Параметри посіву',
+    lblTheme: 'Тема оформлення:',
+    themeDark: 'Темна',
+    themeLight: 'Світла',
+    themeModern: 'Модерн',
+    lblLang: 'Мова інтерфейсу:',
+    lblCrop: 'Культура:',
+    crop0: 'Соняшник (8.0мс)',
+    crop1: 'Кукурудза (10.0мс)',
+    crop2: 'Соя / Буряк (6.0мс)',
+    crop3: 'Вручну (Custom)',
+    lblCfgNorm: 'Норма (шт/м):',
+    lblCfgWidth: 'Ширина захвату (м):',
+    lblCfgDbl: 'Поріг двійника (мс):',
+    lblCfgLim: 'Ліміт двійників (%):',
+    lblCfgLink: "Зв'язок зі SLAVE (I2C):",
+    link0: 'Вимкнено (OFF)',
+    link1: 'Увімкнено (I2C)',
+    lblCfgGearDirect: 'Контроль 8 шестерень приводу висівних апаратів:',
+    gearDirect0: 'Вимкнено (OFF)',
+    gearDirect1: 'Увімкнено (ON)',
+    lblCfgTeeth: 'Зубів шестерні валу приводу висівного агрегату (шт/м):',
+    teeth10mFmt: '10м ≈ {v} зубів',
+    lblCfgSlip: 'Пробуксовка шестерні валу приводу висівного агрегату (%):',
+    lblCfgWheel: 'Константа колеса (м/імп):',
+    wheelImpFmt: '10м ≈ {v} імп',
+    bypSecTitle: 'Аварійне відключення датчиків скорости (Bypass)',
+    bypL: 'Швидк ЛІВ',
+    bypR: 'Швидк ПРАВ',
+    mTitle: 'Секція №{n}',
+    mClose: 'ЗАКРИТИ',
+    mLblSeedSt: 'Статус висіву',
+    mLblGearSt: 'Статус приводу',
+    mLblSeeds: 'Висіяно насіння',
+    mLblDbls: 'Двійники / Трійники',
+    mLblSha: 'Густота секції',
+    mLblShare: 'Частка від загального',
+    pcsUnit: '{v} шт',
+    dblModalFmt: '{d} шт ({p}%)',
+    shaModalFmt: '{v} тис/га',
+    stFull: ['ОЧІКУВАННЯ', 'НОРМА', 'СТОП', 'ЗАБИТО!', 'ПЕРЕВИТРАТА', 'БАЙПАС (ВИМК)'],
+    gFull: ['ВИМКНЕНО', 'ОК', 'СТОП!', 'ПРОБУКСОВКА!', 'БАЙПАС (ВИМК)'],
+    mBypSeedOn: 'Сошник {n}: КОНТРОЛЬ УВІМК (Натисніть для Bypass)',
+    mBypSeedOff: 'Сошник {n}: В БАЙПАСІ (Натисніть щоб увімкнути)',
+    mBypGearOn: 'Привід валу {n}: КОНТРОЛЬ УВІМК (Натисніть для Bypass)',
+    mBypGearOff: 'Привід валу {n}: В БАЙПАСІ (Натисніть щоб увімкнути)',
+    mFakeOn: 'Фейкові лічильники (середнє) {n}: УВІМК (Натисніть щоб вимкнути)',
+    mFakeOff: 'Фейкові лічильники (середнє) {n}: ВИМК (Натисніть щоб увімкнути)',
+    rModalTitle: 'Скидання статистики',
+    rModalCancel: 'СКАСУВАТИ',
+    rModalText: 'Точно обнулити статистику поля (гектари, насіння, двійники)?',
+    rModalNo: 'НІ, ЗАЛИШИТИ',
+    rModalYes: 'ТАК, ОБНУЛИТИ',
+    dbgToolActive: 'Налагодження висівного агрегату №{n}',
+    dbgToolInactive: 'Налагодження доступне лише при ключі stm32:1',
+    dbgWarnTitle: 'ПОПЕРЕДЖЕННЯ! НАЛАГОДЖЕННЯ АГРЕГАТУ №{n}',
+    dbgWarnItem1: '1. Контроль і підрахунки по всіх інших висівних агрегатах буде відключено/проігноровано.',
+    dbgWarnItem2: '2. На дисплеї контролера відкриється Екран 9 з написом про налагодження цього агрегату.',
+    dbgWarnItem3: '3. Фізичні кнопки на контролері на час налагодження будуть відключені/неактивні.',
+    dbgWarnItem4: '4. Дані та підібрані параметри у EEPROM не зберігаються (лише для механічного налагодження).',
+    dbgWarnConfirm: 'ПІДТВЕРДИТИ І ВВІЙТИ',
+    dbgMenuTitle: 'МЕНЮ НАЛАГОДЖЕННЯ • АГРЕГАТ №{n}',
+    dbgMenuSub: 'ІНШІ АГРЕГАТИ ВИМКНЕНО • КНОПКИ МК НЕАКТИВНІ • БЕЗ EEPROM',
+    dbgResetTest: 'СКИНУТИ ЗАМІР',
+    dbgExitBtn: 'ЗАВЕРШИТИ І ВИЙТИ',
+    dbgCalTitle: 'КАЛІБРОВКА ШВИДКОСТІ ТА ПРИВОДУ',
+    dbgDriveCardTitle: '1. Фіксований проїзд / прокручування',
+    dbgDriveMetersLbl: 'Метрів:',
+    dbgDriveStartBtn: 'СТАРТ ПРОЇЗДУ ({m}м)',
+    dbgDriveStopBtn: 'СТОП ПРОЇЗДУ (ФІНІШ)',
+    dbgBenchCardTitle: '2. Стенд (зуби шестерні / оберти диска)',
+    dbgBenchTeethLbl: 'Зубів / оберт:',
+    dbgBenchMetersLbl: 'Метрів / оберт:',
+    dbgBenchApplyBtn: 'ЗАСТОСУВАТИ СТЕНД',
+    dbgCalLockedMsg: 'Калібровку ще не виконано — пункти А, В, С неактивні.',
+    dbgCalRunningMsg: 'Іде замір проїзду {m}м... Прокрутіть/проїдьте та натисніть СТОП.',
+    dbgCalDoneDriveMsg: 'Калібровка проїзду виконана ({m}м). Пункти А, В, С активні.',
+    dbgCalDoneBenchMsg: 'Калібровка стенду виконана (1 зуб = {d}м). Пункти А, В, С активні.',
+    dbgTitleA: 'А). ЗАГАЛЬНА КІЛЬКІСТЬ',
+    dbgLblA1: '1. Одиночні насінини',
+    dbgLblA2: '2. Двійники (подій)',
+    dbgLblA3: '3. Трійники (подій)',
+    dbgLblA4: '4. Всього зернин (1 + 1 + 1)',
+    dbgLblP1: 'Остання пауза між зернинами (мс)',
+    dbgLblP2: 'Середня пауза між зернинами (мс)',
+    dbgTitleB: 'В). КІЛЬКІСТЬ НА 1 МЕТР',
+    dbgLblB1: '1. Одиночні (шт/м)',
+    dbgLblB2: '2. Двійники (шт/м)',
+    dbgLblB3: '3. Трійники (шт/м)',
+    dbgHintA1: '1. Одиночні насінини (загальна кількість): поодинокі зернини, між якими пауза була більшою за встановлений поріг (наприклад, 10–20 мс).',
+    dbgHintA2: '2. Двійники (подій за замір): кількість випадків, коли пауза між двома сусідніми зернинами була меншою або рівною «Порогу двійника (мс)» (наприклад, 0.1–8.0 мс).',
+    dbgHintA3: '3. Трійники (подій за замір): кількість випадків, коли три зернини підряд пролетіли з паузами, меншими або рівними «Порогу трійника (мс)».',
+    dbgHintA4: '4. Всього зернин (одинарні + двійники + трійники): сумарна кількість усіх насінин за замір: Одиночні + Двійник + Трійники.',
+    dbgHintP1: 'Остання пауза між зернинами (мс): фактичний інтервал часу (без перекриття променя) між двома останніми зернинами.',
+    dbgHintP2: 'Середня пауза між зернинами (мс): середній інтервал часу між усіма зафіксованими зернинами за поточний замір.',
+    dbgHintB1: '1. Одиночні (шт/м): середня кількість одиночних насінин на 1 метр пройденого шляху або обертання стенду (допомагає звірити фактичний висів із нормою).',
+    dbgHintB2: '2. Двійники (шт/м): середня кількість подій двійників на 1 метр шляху (показує частоту здвоєного захоплення насіння диском на метр рядка).',
+    dbgHintB3: '3. Трійники (шт/м): середня кількість подій трійників на 1 метр шляху (вказує на надлишкове захоплення 3 насінин на метр рядка).',
+    dbgTitleC: 'С). ПІДБОР ПАРАМЕТРУ (БЕЗ EEPROM)',
+    dbgLblC1: '1. Поріг двійника (мс):',
+    dbgLblC2: '2. Поріг трійника (мс):',
+    dbgLblC3: '3. Ліміт двійників (%):',
+    dbgLblC4: '4. Ліміт трійників (%):'
+  },
+  ru: {
+    pageTitle: 'Монитор высева сеялки',
+    envRouter: 'РЕЖИМ: РОУТЕР (CGI)',
+    envApk: 'РЕЖИМ: ANDROID APK',
+    envBrowser: 'РЕЖИМ: БРАУЗЕР (IP)',
+    connOffRouter: 'НЕТ СВЯЗИ С КОНТРОЛЛЕРОМ (РОУТЕР)!',
+    connOnRouter: 'РОУТЕР: СВЯЗЬ УСТАНОВЛЕНА',
+    connOffWifi: 'НЕТ СВЯЗИ ПО WI-FI ({ip})!',
+    connOnWifi: 'WI-FI: ПОДКЛЮЧЕНО ({ip})',
+    connOffUsb: 'НЕТ СВЯЗИ ПО USB OTG!',
+    connOnUsb: 'USB OTG: ПОДКЛЮЧЕНО',
+    connOffBt: 'BLUETOOTH: НЕ ПОДКЛЮЧЕНО',
+    connBtDisabled: 'ВКЛЮЧИТЕ BLUETOOTH!',
+    connOnBt: 'BLUETOOTH: ПОДКЛЮЧЕНО',
+    btSelectPlaceholder: '-- Выберите устройство --',
+    connSecTitle: 'Подключение к контроллеру',
+    lblConnMode: 'Способ связи:',
+    modeWifi: 'Wi-Fi (IP)',
+    modeUsb: 'USB OTG',
+    modeBt: 'Bluetooth',
+    lblWifiIp: 'IP-адрес роутера:',
+    lblUsbBaud: 'Скорость USB (Baud):',
+    lblBtDevice: 'Bluetooth-устройство:',
+    saved: 'СОХРАНЕНО',
+    slvOff: 'SLAVE: OFF',
+    slvOn: 'SLAVE: ONLINE ({q}/м)',
+    slvErr: 'SLAVE: НЕТ СВЯЗИ',
+    helpAria: 'Справка',
+    dbgHelpAria: 'Справка по наладке агрегата',
+    helpTitle: 'Справка по настройкам',
+    dbgHelpTitle: 'Справка: последовательность наладки агрегату',
+    dbgHelpHtml: `
+      <div class="help-sec">
+        <h4>Шаг 1. Выбор и калибровка привода/пути (обязательно)</h4>
+        <p>Без выполненной калибровки блоки <b>А</b>, <b>В</b> и <b>С</b> заблокированы. Выберите один из двух способов:</p>
+        <p>• <b>1) Фиксированный проезд / прокрутка:</b> задайте дистанцию в метрах (например, <b>10.0 м</b>), нажмите <b>«СТАРТ ПРОЕЗДА»</b>, проедьте/прокрутите заданное расстояние и нажмите <b>«СТОП ПРОЕЗДА (ФИНИШ)»</b>.</p>
+        <p>• <b>2) Стенд (зубья шестерни / обороты диска):</b> когда сеялка стоит на месте, укажите число зубьев на 1 оборот и метров на 1 оборот диска/привода, затем нажмите <b>«ПРИМЕНИТЬ СТЕНД»</b>.</p>
+      </div>
+      <div class="help-sec">
+        <h4>Шаг 2. Тестовый прогон и считывание показателей (А и В)</h4>
+        <p>Пропустите семена через выбранный агрегат (на стенде или при прокрутке):</p>
+        <p>• <b>Блок А (Общее количество):</b> показывает 1) чистые одиночные семена, 2) число событий двойников, 3) число событий тройников, 4) общее количество всех семян (одиночные + двойники + тройники).</p>
+        <p>• <b>Индикатор паузы (мс):</b> показывает реальную <b>последнюю</b> и <b>среднюю паузу (мс)</b> между пролётом соседних семян — ориентируйтесь на эти значения при подборе порогов.</p>
+        <p>• <b>Блок В (Количество на 1 метр):</b> показывает фактическую плотность одиночных, двойников и тройников на 1 м пути/привода.</p>
+      </div>
+      <div class="help-sec">
+        <h4>Шаг 3. Подбор порогов по длине паузы между семенами (Блок С)</h4>
+        <p>1) <b>Порог двойника (мс)</b> и <b>Порог тройника (мс)</b> (шаг <b>0.1 мс</b>, минимум <b>0.1 мс</b>) задают критическую <b>длину паузы между семенами</b>, а не длительность самого импульса.</p>
+        <p>• <b>Пример:</b> если между одиночными семенами пауза составляет <b>10–20 мс</b>, а при сдваивании пауза сокращается до <b>0.1–8.0 мс</b> — установите порог <b>8.0 мс</b>.</p>
+        <p>2) Настройте <b>Лимит двойников (%)</b> и <b>Лимит тройников (%)</b> для визуального контроля превышения во время теста.</p>
+        <p>3) Нажмите <b>«СБРОСИТЬ ЗАМЕР»</b> и повторите тестовый прогон для проверки результата. Данные в <b>EEPROM не записываются</b>.</p>
+      </div>
+      <div class="help-sec">
+        <h4>Шаг 4. Завершение наладки</h4>
+        <p>После завершения механического подбора нажмите <b>«ЗАВЕРШИТЬ И ВЫЙТИ»</b> — контроллер выйдет с Экрана 9, разблокирует физические кнопки и вернётся к обычной работе.</p>
+      </div>
+    `,
+    helpHtml: `
+      <div class="help-sec">
+        <h4>1. Автоматическая «КАЛИБРОВКА 10м» (самый точный способ)</h4>
+        <p>При замене колеса или шестерни датчика скорости не обязательно считать вручную:</p>
+        <p>1) Отмерьте на земле рулеткой ровно <b>10 метров</b> (две метки).</p>
+        <p>2) Подъедьте к первой метке и нажмите <b>«КАЛИБРОВКА 10м»</b> — откроется окно-кнопка на весь экран <b>«СТАРТ 10м»</b>. Нажмите в любое место экрана.</p>
+        <p>3) Проедьте ровно 10 м до второй метки и снова нажмите в любое место экрана <b>«СТОП 10м (ФИНИШ)»</b>.</p>
+        <p>Система сама вычислит новую константу колеса, фактическую норму высева и число зубьев шестерни вала привода.</p>
+      </div>
+      <div class="help-sec">
+        <h4>2. Ручной расчёт «Константа колеса (м/имп)»</h4>
+        <p>Если вы заменили колесо на другой диаметр или поставили шестерню с другим числом зубьев (например, 10 вместо 28):</p>
+        <div class="help-formula">Константа (м/имп) = Длина окружности колеса (м) / Число зубьев шестерни</div>
+        <p><b>Пример:</b> длина окружности колеса по протектору = <b>3.2 м</b>, новая шестерня имеет <b>10 зубьев</b> → 3.2 / 10 = <b>0.320000</b>. Впишите это число и нажмите <b>OK</b>. Подсказка снизу покажет ожидаемое количество импульсов на 10 метров.</p>
+      </div>
+      <div class="help-sec">
+        <h4>3. Культура и Порог двойника (мс)</h4>
+        <p><b>Культура</b> задаёт стандартный минимальный интервал между двумя семенами: Подсолнечник (8.0 мс), Кукуруза (10.0 мс), Соя/Свёкла (6.0 мс).</p>
+        <p>Если два семени пролетели быстрее указанного времени, система считает их как <b>двойник</b> (или тройник). Уменьшите порог, если на высокой скорости появляются ложные двойники.</p>
+      </div>
+      <div class="help-sec">
+        <h4>4. Норма, Ширина захвата и Лимит двойников</h4>
+        <p><b>Норма (шт/м):</b> целевое количество семян на 1 метр рядка. При превышении нормы на 40% включается предупреждение о перерасходе.</p>
+        <p><b>Ширина захвата (м):</b> рабочая ширина всей сеялки (например, 8 рядов × 0.7 м = <b>5.6 м</b>). Влияет на расчёт засеянной площади (га).</p>
+        <p><b>Лимит двойников (%):</b> допустимый процент двойников/тройников. При превышении включается сигнал тревоги (0 = контроль выключен).</p>
+      </div>
+      <div class="help-sec">
+        <h4>5. Контроль шестерён вала привода (SLAVE)</h4>
+        <p><b>Связь со SLAVE:</b> включает контроль вращения валов высевающих аппаратов.</p>
+        <p><b>Зубьев шестерни вала привода высевного агрегата (шт/м):</b> сколько зубьев шестерни проходит мимо датчика за 1 метр движения сеялки (автоматически вычисляется при проезде 10 м).</p>
+        <p><b>Пробуксовка шестерни (%):</b> на сколько процентов фактические обороты вала могут упасть относительно скорости движения до срабатывания аварии пробуксовки или остановки вала.</p>
+      </div>
+      <div class="help-sec">
+        <h4>6. Аварийное отключение датчиков (Bypass)</h4>
+        <p>Если в поле вышел из строя датчик сошника или привода вала — нажмите на карточку нужного ряда (1..8) в блоках <b>«Сошники»</b> или <b>«Шестерни»</b> на главном экране и переведите его в <b>Bypass</b>. Сеялка продолжит работу без ложных тревог, а статистику отключённого ряда можно досчитывать по среднему значению активных рядков (кнопка «Фейковые счётчики»).</p>
+        <p>Если вышел из строя один из датчиков скорости на колесе, система автоматически переключится на исправный или его можно отключить кнопками <b>Скорость ЛЕВ / Скорость ПРАВ</b>.</p>
+      </div>
+      <div class="help-sec">
+        <h4>7. Сохранение и сброс статистики поля</h4>
+        <p>После полной остановки сеялки (через 5 секунд) контроллер <b>автоматически</b> сохраняет засеянные гектары и семена в энергонезависимую память. Также можно нажать <b>«СОХРАНИТЬ СТАТИСТИКУ ПОЛЯ»</b> вручную перед выключением питания.</p>
+      </div>
+    `,
+    soundOn: 'ЗВУК: ВКЛ',
+    soundMute: 'ЗВУК: ВЫКЛ (MUTE)',
+    settingsAria: 'Настройки',
+    alarmDefault: 'ТРЕВОГА!',
+    alarms: [
+      '',
+      'АВАРИЯ ПРИВОДА ШЕСТЕРНИ!',
+      'ЗАБИВАНИЕ СОШНИКА!',
+      'ПРОСКАЛЬЗЫВАНИЕ КОЛЁС L/R (>10%)!',
+      'ПРЕВЫШЕН ЛИМИТ ДВОЙНИКОВ!',
+      'ПРОБУКСОВКА ШЕСТЕРНИ!',
+      'ОТКАЗ ЛЕВОГО ДАТЧИКА (ПЕРЕКЛЮЧЕНО НА R)!',
+      'ОТКАЗ ПРАВОГО ДАТЧИКА СКОРОСТИ!',
+      'ПЕРЕРАСХОД СЕМЯН НА СОШНИКЕ!',
+      'ПОТЕРЯНА СВЯЗЬ СО SLAVE (I2C)!'
+    ],
+    almGearStop: 'СТОП ШЕСТЕРНИ №{rows}!',
+    almGearSlip: 'ПРОБУКСОВКА ШЕСТЕРНИ №{rows}!',
+    almClogRows: 'ЗАБИВАНИЕ СОШНИКА №{rows}!',
+    almOverseedRows: 'ПЕРЕРАСХОД СЕМЯН СОШНИК №{rows}!',
+    almWheelL: 'ОТКАЗ ЛЕВОГО ДАТЧИКА (ПЕРЕКЛЮЧЕНО НА R)!',
+    almWheelR: 'ОТКАЗ ПРАВОГО ДАТЧИКА СКОРОСТИ!',
+    almWheelSlip: 'ПРОСКАЛЬЗЫВАНИЕ КОЛЁС L/R (>10%)!',
+    lblSpd: 'Скорость',
+    subSpd: 'км/ч',
+    lblArea: 'Засеяно',
+    areaUnit: 'га',
+    distFmt: 'Дист: {v} м',
+    lblSeeds: 'Всего семян',
+    shaFmt: 'Густота: {v} тыс/га',
+    lblNorm: 'Норма / Двойники',
+    dblFmt: 'Дв: {b} | Тр: {t}',
+    secSeedTitle: 'Сошники (Высев 1..8 — нажмите для деталей)',
+    secGearTitle: 'Шестерни (Привод 1..8 — нажмите для деталей)',
+    coulterNum: 'Сошник {n}',
+    driveNum: 'Привод {n}',
+    cntFmt: '{y} шт (д:{j})',
+    stShort: ['ОЖИД', 'НОРМА', 'СТОП', 'ЗАБИТО!', 'ПЕРЕРАСХ', 'БАЙПАС'],
+    gShort: ['ВЫКЛ', 'ОК', 'СТОП!', 'БУКС!', 'БАЙПАС'],
+    cal0: 'КАЛИБРОВКА 10м',
+    cal1: 'СТАРТ 10м (НАЖМИ)',
+    cal2: 'СТОП 10м (ФИНИШ)',
+    calFsBadge: 'КАЛИБРОВКА 10м',
+    calFsWaitDesc: 'Нажмите на экран для старта калибровки всех датчиков и норм высева',
+    calFsWaitAct: 'СТАРТ 10м',
+    calFsRunDesc: 'Нажмите на экран через 10 метров для завершения калибровки',
+    calFsRunAct: 'СТОП 10м (ФИНИШ)',
+    calFsLiveFmt: 'Семян: {s} шт | Зубьев/м: {q}',
+    calFsDoneTitle: 'КАЛИБРОВКА ЗАВЕРШЕНА!',
+    calFsDoneDesc: 'Новые параметры колеса и нормы высева сохранены',
+    testBeep: 'ТЕСТ ЗВУКА',
+    saveBtn: 'СОХРАНИТЬ СТАТИСТИКУ ПОЛЯ',
+    resetBtn: 'СБРОСИТЬ СТАТИСТИКУ ПОЛЯ',
+    cfgTitle: 'Параметры посева',
+    lblTheme: 'Тема оформления:',
+    themeDark: 'Тёмная',
+    themeLight: 'Светлая',
+    themeModern: 'Модерн',
+    lblLang: 'Язык интерфейса:',
+    lblCrop: 'Культура:',
+    crop0: 'Подсолнечник (8.0мс)',
+    crop1: 'Кукуруза (10.0мс)',
+    crop2: 'Соя / Свёкла (6.0мс)',
+    crop3: 'Вручную (Custom)',
+    lblCfgNorm: 'Норма (шт/м):',
+    lblCfgWidth: 'Ширина захвата (м):',
+    lblCfgDbl: 'Порог двойника (мс):',
+    lblCfgLim: 'Лимит двойников (%):',
+    lblCfgLink: 'Связь со SLAVE (I2C):',
+    link0: 'Выключено (OFF)',
+    link1: 'Включено (I2C)',
+    lblCfgGearDirect: 'Контроль 8 шестерён привода высевающих аппаратов:',
+    gearDirect0: 'Выключено (OFF)',
+    gearDirect1: 'Включено (ON)',
+    lblCfgTeeth: 'Зубьев шестерни вала привода высевного агрегату (шт/м):',
+    teeth10mFmt: '10м ≈ {v} зубьев',
+    lblCfgSlip: 'Пробуксовка шестерни вала привода высевного агрегату (%):',
+    lblCfgWheel: 'Константа колеса (м/имп):',
+    wheelImpFmt: '10м ≈ {v} имп',
+    bypSecTitle: 'Аварийное отключение датчиков скорости (Bypass)',
+    bypL: 'Скорость ЛЕВ',
+    bypR: 'Скорость ПРАВ',
+    mTitle: 'Секция №{n}',
+    mClose: 'ЗАКРЫТЬ',
+    mLblSeedSt: 'Статус высева',
+    mLblGearSt: 'Статус привода',
+    mLblSeeds: 'Высеяно семян',
+    mLblDbls: 'Двойники / Тройники',
+    mLblSha: 'Густота секции',
+    mLblShare: 'Доля от общего',
+    pcsUnit: '{v} шт',
+    dblModalFmt: '{d} шт ({p}%)',
+    shaModalFmt: '{v} тыс/га',
+    stFull: ['ОЖИДАНИЕ', 'НОРМА', 'СТОП', 'ЗАБИТО!', 'ПЕРЕРАСХОД', 'БАЙПАС (ВЫКЛ)'],
+    gFull: ['ВЫКЛЮЧЕНО', 'ОК', 'СТОП!', 'ПРОБУКСОВКА!', 'БАЙПАС (ВЫКЛ)'],
+    mBypSeedOn: 'Сошник {n}: КОНТРОЛЬ ВКЛ (Нажмите для Bypass)',
+    mBypSeedOff: 'Сошник {n}: В БАЙПАСЕ (Нажмите чтобы включить)',
+    mBypGearOn: 'Привод вала {n}: КОНТРОЛЬ ВКЛ (Нажмите для Bypass)',
+    mBypGearOff: 'Привод вала {n}: В БАЙПАСЕ (Нажмите чтобы включить)',
+    mFakeOn: 'Фейковые счётчики (среднее) {n}: ВКЛ (Нажмите чтобы выключить)',
+    mFakeOff: 'Фейковые счётчики (среднее) {n}: ВЫКЛ (Нажмите чтобы включить)',
+    rModalTitle: 'Сброс статистики',
+    rModalCancel: 'ОТМЕНА',
+    rModalText: 'Точно обнулить статистику поля (гектары, семена, двойники)?',
+    rModalNo: 'НЕТ, ОСТАВИТЬ',
+    rModalYes: 'ДА, ОБНУЛИТЬ',
+    dbgToolActive: 'Наладка высевного агрегата №{n}',
+    dbgToolInactive: 'Наладка доступна только при ключе stm32:1',
+    dbgWarnTitle: 'ВНИМАНИЕ! НАЛАДКА АГРЕГАТА №{n}',
+    dbgWarnItem1: '1. Контроль и подсчёты по всем остальным высевым агрегатам будут отключены/проигнорированы.',
+    dbgWarnItem2: '2. На дисплее контроллера откроется Экран 9 с надписью о наладке этого агрегата.',
+    dbgWarnItem3: '3. Физические кнопки на контроллере на время наладки будут отключены/неактивны.',
+    dbgWarnItem4: '4. Данные и подобранные параметры в EEPROM не сохраняются (только для механической наладки).',
+    dbgWarnConfirm: 'ПОДТВЕРДИТЬ И ВОЙТИ',
+    dbgMenuTitle: 'МЕНЮ НАЛАДКИ • АГРЕГАТ №{n}',
+    dbgMenuSub: 'ОСТАЛЬНЫЕ АГРЕГАТЫ ОТКЛЮЧЕНЫ • КНОПКИ МК НЕАКТИВНЫ • БЕЗ EEPROM',
+    dbgResetTest: 'СБРОСИТЬ ЗАМЕР',
+    dbgExitBtn: 'ЗАВЕРШИТЬ И ВЫЙТИ',
+    dbgCalTitle: 'КАЛИБРОВКА СКОРОСТИ И ПРИВОДА',
+    dbgDriveCardTitle: '1. Фиксированный проезд / прокрутка',
+    dbgDriveMetersLbl: 'Метров:',
+    dbgDriveStartBtn: 'СТАРТ ПРОЕЗДА ({m}м)',
+    dbgDriveStopBtn: 'СТОП ПРОЕЗДА (ФИНИШ)',
+    dbgBenchCardTitle: '2. Стенд (зубья шестерни / обороты диска)',
+    dbgBenchTeethLbl: 'Зубьев / оборот:',
+    dbgBenchMetersLbl: 'Метров / оборот:',
+    dbgBenchApplyBtn: 'ПРИМЕНИТЬ СТЕНД',
+    dbgCalLockedMsg: 'Калибровка ещё не выполнена — пункты А, В, С неактивны.',
+    dbgCalRunningMsg: 'Идёт замер проезда {m}м... Прокрутите/проедьте и нажмите СТОП.',
+    dbgCalDoneDriveMsg: 'Калибровка проезда выполнена ({m}м). Пункты А, В, С активны.',
+    dbgCalDoneBenchMsg: 'Калибровка стенда выполнена (1 зуб = {d}м). Пункты А, В, С активны.',
+    dbgTitleA: 'А). ОБЩЕЕ КОЛИЧЕСТВО',
+    dbgLblA1: '1. Одиночные семена',
+    dbgLblA2: '2. Двойники (событий)',
+    dbgLblA3: '3. Тройники (событий)',
+    dbgLblA4: '4. Всего семян (1 + 1 + 1)',
+    dbgLblP1: 'Последняя пауза между семенами (мс)',
+    dbgLblP2: 'Средняя пауза между семенами (мс)',
+    dbgTitleB: 'В). КОЛИЧЕСТВО НА 1 МЕТР',
+    dbgLblB1: '1. Одиночные (шт/м)',
+    dbgLblB2: '2. Двойники (шт/м)',
+    dbgLblB3: '3. Тройники (шт/м)',
+    dbgHintA1: '1. Одиночные семена (общее количество): одиночные семена, пауза между которыми была больше установленного порога (например, 10–20 мс).',
+    dbgHintA2: '2. Двойники (событий за замер): количество случаев, когда пауза между двумя соседними семенами была меньше или равна «Порогу двойника (мс)» (например, 0.1–8.0 мс).',
+    dbgHintA3: '3. Трійники (событий за замер): количество случаев, когда три семени подряд пролетели с паузами меньше или равными «Порогу тройника (мс)».',
+    dbgHintA4: '4. Всего семян (одиночные + двойники + тройники): суммарное количество всех семян за замер: Одиночные + Двойники + Тройники.',
+    dbgHintP1: 'Последняя пауза между семенами (мс): фактический интервал времени (без перекрытия луча) между двумя последними семенами.',
+    dbgHintP2: 'Средняя пауза между семенами (мс): средний интервал времени между всеми зафиксированными семенами за текущий замер.',
+    dbgHintB1: '1. Одиночные (шт/м): среднее число одиночных семян на 1 метр пройденного пути или вращения стенда (помогает сверить фактический высев с нормой).',
+    dbgHintB2: '2. Двойники (шт/м): среднее число событий двойников на 1 метр пути (показывает частоту сдвоенного захвата семян диском на метр рядка).',
+    dbgHintB3: '3. Тройники (шт/м): среднее число событий тройников на 1 метр пути (указывает на избыточный захват 3 семян на метр рядка).',
+    dbgTitleC: 'С). ПОДБОР ПАРАМЕТРА (БЕЗ EEPROM)',
+    dbgLblC1: '1. Порог двойника (мс):',
+    dbgLblC2: '2. Порог тройника (мс):',
+    dbgLblC3: '3. Лимит двойников (%):',
+    dbgLblC4: '4. Лимит тройников (%):'
+  },
+  en: {
+    pageTitle: 'Seeder Monitor',
+    envRouter: 'MODE: ROUTER (CGI)',
+    envApk: 'MODE: ANDROID APK',
+    envBrowser: 'MODE: BROWSER (IP)',
+    connOffRouter: 'NO CONTROLLER CONNECTION (ROUTER)!',
+    connOnRouter: 'ROUTER: CONNECTED',
+    connOffWifi: 'NO WI-FI CONNECTION ({ip})!',
+    connOnWifi: 'WI-FI: CONNECTED ({ip})',
+    connOffUsb: 'NO USB OTG CONNECTION!',
+    connOnUsb: 'USB OTG: CONNECTED',
+    connOffBt: 'BLUETOOTH: DISCONNECTED',
+    connBtDisabled: 'TURN ON BLUETOOTH!',
+    connOnBt: 'BLUETOOTH: CONNECTED',
+    btSelectPlaceholder: '-- Select device --',
+    connSecTitle: 'Controller Connection',
+    lblConnMode: 'Connection mode:',
+    modeWifi: 'Wi-Fi (IP)',
+    modeUsb: 'USB OTG',
+    modeBt: 'Bluetooth',
+    lblWifiIp: 'Router IP address:',
+    lblUsbBaud: 'USB Baud rate:',
+    lblBtDevice: 'Bluetooth device:',
+    saved: 'SAVED',
+    slvOff: 'SLAVE: OFF',
+    slvOn: 'SLAVE: ONLINE ({q}/m)',
+    slvErr: 'SLAVE: NO LINK',
+    helpAria: 'Help',
+    dbgHelpAria: 'Unit tuning help & step sequence',
+    helpTitle: 'Settings & Field Guide',
+    dbgHelpTitle: 'Help: unit tuning step-by-step sequence',
+    dbgHelpHtml: `
+      <div class="help-sec">
+        <h4>Step 1. Select & calibrate travel or drive (required)</h4>
+        <p>Sections <b>A</b>, <b>B</b>, and <b>C</b> remain locked until calibration is completed. Choose one method:</p>
+        <p>• <b>1) Fixed travel / rotation:</b> set distance in meters (e.g., <b>10.0 m</b>), press <b>"START TRAVEL"</b>, roll/drive the distance, and press <b>"STOP TRAVEL (FINISH)"</b>.</p>
+        <p>• <b>2) Bench (gear teeth / disc turns):</b> when stationary, set teeth per revolution and meters per revolution, then press <b>"APPLY BENCH"</b>.</p>
+      </div>
+      <div class="help-sec">
+        <h4>Step 2. Run test & read counters (A and B)</h4>
+        <p>Pass seeds through the selected unit (on bench or during rotation):</p>
+        <p>• <b>Section A (Total Count):</b> shows 1) pure single seeds, 2) doublet events count, 3) triplet events count, and 4) total seeds count (singles + doubles + triplets).</p>
+        <p>• <b>Inter-seed Pause Indicator (ms):</b> displays the real-time <b>last</b> and <b>average pause (ms)</b> between consecutive seeds to guide threshold tuning.</p>
+        <p>• <b>Section B (Per 1 Meter):</b> shows singles, doubles, and triplets per 1 meter of travel/drive.</p>
+      </div>
+      <div class="help-sec">
+        <h4>Step 3. Tune inter-seed pause thresholds in RAM (Section C)</h4>
+        <p>1) <b>Double threshold (ms)</b> and <b>Triplet threshold (ms)</b> (step <b>0.1 ms</b>, min <b>0.1 ms</b>) define the maximum <b>pause duration between consecutive seeds</b> (not pulse width).</p>
+        <p>• <b>Example:</b> if single seeds have a <b>10–20 ms</b> pause between them and doubles have a <b>0.1–8.0 ms</b> pause, set the threshold to <b>8.0 ms</b>.</p>
+        <p>2) Set <b>Doubles limit (%)</b> and <b>Triplets limit (%)</b> for visual limit-exceeded highlights during testing.</p>
+        <p>3) Press <b>"RESET RUN"</b> and repeat the test pass to verify. Values are <b>not written to EEPROM</b>.</p>
+      </div>
+      <div class="help-sec">
+        <h4>Step 4. Finish & exit</h4>
+        <p>When tuning is complete, press <b>"FINISH & EXIT"</b> — the controller exits Screen 9, unlocks physical buttons, and resumes normal operation.</p>
+      </div>
+    `,
+    helpHtml: `
+      <div class="help-sec">
+        <h4>1. Automatic "CALIBRATION 10m" (Easiest method)</h4>
+        <p>When changing a wheel or speed sensor gear, you don't need manual math:</p>
+        <p>1) Measure exactly <b>10 meters</b> on the ground (two markers).</p>
+        <p>2) Align the wheel with the first marker, press <b>"CALIBRATION 10m"</b> — a full-screen button <b>"START 10m"</b> appears. Tap anywhere on the screen.</p>
+        <p>3) Drive exactly 10 m to the second marker and tap anywhere on the screen <b>"STOP 10m (FINISH)"</b>.</p>
+        <p>The controller automatically calculates the new wheel constant, actual seeding rate, and drive shaft gear teeth per meter.</p>
+      </div>
+      <div class="help-sec">
+        <h4>2. Manual Calculation: "Wheel constant (m/pulse)"</h4>
+        <p>If you install a wheel with a different diameter or change the speed sensor gear (e.g., 10 teeth instead of 28):</p>
+        <div class="help-formula">Constant (m/pulse) = Wheel circumference (m) / Number of gear teeth</div>
+        <p><b>Example:</b> wheel circumference = <b>3.2 m</b>, new gear has <b>10 teeth</b> → 3.2 / 10 = <b>0.320000</b>. Enter this value and tap <b>OK</b>. The hint below shows expected pulses per 10 meters.</p>
+      </div>
+      <div class="help-sec">
+        <h4>3. Crop & Double Threshold (ms)</h4>
+        <p><b>Crop</b> sets the minimum time gap between two seeds: Sunflower (8.0 ms), Corn (10.0 ms), Soy/Beet (6.0 ms).</p>
+        <p>If two seeds pass faster than this threshold, they are counted as a <b>double</b> (or triple). Lower the threshold if false doubles appear at higher speeds.</p>
+      </div>
+      <div class="help-sec">
+        <h4>4. Target Rate, Working Width & Doubles Limit</h4>
+        <p><b>Target rate (seeds/m):</b> desired seeds per 1 meter of row. Exceeding it by 40% triggers an overseeding alert.</p>
+        <p><b>Working width (m):</b> total seeder width (e.g., 8 rows × 0.7 m = <b>5.6 m</b>). Used to calculate seeded area (ha).</p>
+        <p><b>Doubles limit (%):</b> maximum allowed percentage of doubles/triples before triggering an alarm (0 = disabled).</p>
+      </div>
+      <div class="help-sec">
+        <h4>5. Drive Shaft Gear Monitoring (SLAVE)</h4>
+        <p><b>SLAVE link:</b> enables rotation monitoring of the metering unit drive shafts.</p>
+        <p><b>Seeder drive shaft gear teeth (teeth/m):</b> number of gear teeth passing the sensor per 1 meter of travel (auto-calculated during 10 m calibration).</p>
+        <p><b>Seeder drive shaft gear slip (%):</b> allowed percentage drop in shaft RPM relative to ground speed before triggering a slip or stop alarm.</p>
+      </div>
+      <div class="help-sec">
+        <h4>6. Emergency Sensor Bypass</h4>
+        <p>If a coulter or shaft sensor fails in the field, tap the row card (1..8) in the <b>"Coulters"</b> or <b>"Gears"</b> blocks on the main screen and switch it to <b>Bypass</b>. Work continues without false alarms, and bypassed row stats can be estimated from active rows using the "Fake counters" button.</p>
+        <p>If one wheel speed sensor fails, the system automatically switches to the working one, or you can disable either via <b>Speed LEFT / Speed RIGHT</b>.</p>
+      </div>
+      <div class="help-sec">
+        <h4>7. Saving & Resetting Field Statistics</h4>
+        <p>5 seconds after a full stop, the controller <b>automatically</b> saves seeded hectares and seed counts to non-volatile memory. You can also tap <b>"SAVE FIELD STATS"</b> manually before powering off.</p>
+      </div>
+    `,
+    soundOn: 'SOUND: ON',
+    soundMute: 'SOUND: MUTED',
+    settingsAria: 'Settings',
+    alarmDefault: 'ALARM!',
+    alarms: [
+      '',
+      'GEAR DRIVE FAILURE!',
+      'COULTER BLOCKED!',
+      'WHEEL SLIP L/R (>10%)!',
+      'DOUBLES LIMIT EXCEEDED!',
+      'GEAR DRIVE SLIPPING!',
+      'LEFT SPEED SENSOR FAIL (USING R)!',
+      'RIGHT SPEED SENSOR FAILURE!',
+      'COULTER OVERSEEDING!',
+      'SLAVE I2C LINK LOST!'
+    ],
+    almGearStop: 'GEAR DRIVE STOP #{rows}!',
+    almGearSlip: 'GEAR DRIVE SLIP #{rows}!',
+    almClogRows: 'COULTER BLOCKED #{rows}!',
+    almOverseedRows: 'COULTER OVERSEEDING #{rows}!',
+    almWheelL: 'LEFT SPEED SENSOR FAIL (USING R)!',
+    almWheelR: 'RIGHT SPEED SENSOR FAILURE!',
+    almWheelSlip: 'WHEEL SLIP L/R (>10%)!',
+    lblSpd: 'Speed',
+    subSpd: 'km/h',
+    lblArea: 'Seeded Area',
+    areaUnit: 'ha',
+    distFmt: 'Dist: {v} m',
+    lblSeeds: 'Total Seeds',
+    shaFmt: 'Density: {v} k/ha',
+    lblNorm: 'Rate / Doubles',
+    dblFmt: 'Dbl: {b} | Trp: {t}',
+    secSeedTitle: 'Coulters (Seeding 1..8 — tap for details)',
+    secGearTitle: 'Gears (Drive 1..8 — tap for details)',
+    coulterNum: 'Coulter {n}',
+    driveNum: 'Drive {n}',
+    cntFmt: '{y} pcs (d:{j})',
+    stShort: ['WAIT', 'OK', 'STOP', 'CLOG!', 'OVER', 'BYPASS'],
+    gShort: ['OFF', 'OK', 'STOP!', 'SLIP!', 'BYPASS'],
+    cal0: 'CALIBRATION 10m',
+    cal1: 'START 10m (PRESS)',
+    cal2: 'STOP 10m (FINISH)',
+    calFsBadge: 'CALIBRATION 10m',
+    calFsWaitDesc: 'Tap anywhere on the screen to start calibrating all sensors and seeding rate',
+    calFsWaitAct: 'START 10m',
+    calFsRunDesc: 'Drive 10 meters and tap anywhere on the screen to finish calibration',
+    calFsRunAct: 'STOP 10m (FINISH)',
+    calFsLiveFmt: 'Seeds: {s} pcs | Teeth/m: {q}',
+    calFsDoneTitle: 'CALIBRATION COMPLETE!',
+    calFsDoneDesc: 'New wheel constant and seeding rate saved',
+    testBeep: 'TEST SOUND',
+    saveBtn: 'SAVE FIELD STATS',
+    resetBtn: 'RESET FIELD STATS',
+    cfgTitle: 'Seeding Parameters',
+    lblTheme: 'Color theme:',
+    themeDark: 'Dark',
+    themeLight: 'Light',
+    themeModern: 'Modern',
+    lblLang: 'Interface language:',
+    lblCrop: 'Crop:',
+    crop0: 'Sunflower (8.0ms)',
+    crop1: 'Corn (10.0ms)',
+    crop2: 'Soy / Beet (6.0ms)',
+    crop3: 'Custom',
+    lblCfgNorm: 'Target rate (seeds/m):',
+    lblCfgWidth: 'Working width (m):',
+    lblCfgDbl: 'Double threshold (ms):',
+    lblCfgLim: 'Doubles limit (%):',
+    lblCfgLink: 'SLAVE link (I2C):',
+    link0: 'Disabled (OFF)',
+    link1: 'Enabled (I2C)',
+    lblCfgGearDirect: '8-row drive gear monitoring:',
+    gearDirect0: 'Disabled (OFF)',
+    gearDirect1: 'Enabled (ON)',
+    lblCfgTeeth: 'Seeder drive shaft gear teeth (teeth/m):',
+    teeth10mFmt: '10m ≈ {v} teeth',
+    lblCfgSlip: 'Seeder drive shaft gear slip (%):',
+    lblCfgWheel: 'Wheel constant (m/pulse):',
+    wheelImpFmt: '10m ≈ {v} pls',
+    bypSecTitle: 'Emergency Speed Sensor Disable (Bypass)',
+    bypL: 'Speed LEFT',
+    bypR: 'Speed RIGHT',
+    mTitle: 'Section #{n}',
+    mClose: 'CLOSE',
+    mLblSeedSt: 'Seeding status',
+    mLblGearSt: 'Drive status',
+    mLblSeeds: 'Seeds sown',
+    mLblDbls: 'Doubles / Triples',
+    mLblSha: 'Section density',
+    mLblShare: 'Share of total',
+    pcsUnit: '{v} pcs',
+    dblModalFmt: '{d} pcs ({p}%)',
+    shaModalFmt: '{v} k/ha',
+    stFull: ['WAITING', 'NORMAL', 'STOP', 'BLOCKED!', 'OVERFLOW', 'BYPASS (OFF)'],
+    gFull: ['DISABLED', 'OK', 'STOP!', 'SLIPPING!', 'BYPASS (OFF)'],
+    mBypSeedOn: 'Coulter {n}: MONITOR ON (Tap to Bypass)',
+    mBypSeedOff: 'Coulter {n}: BYPASSED (Tap to Enable)',
+    mBypGearOn: 'Shaft drive {n}: MONITOR ON (Tap to Bypass)',
+    mBypGearOff: 'Shaft drive {n}: BYPASSED (Tap to Enable)',
+    mFakeOn: 'Fake counters (average) {n}: ON (Tap to Disable)',
+    mFakeOff: 'Fake counters (average) {n}: OFF (Tap to Enable)',
+    rModalTitle: 'Reset Statistics',
+    rModalCancel: 'CANCEL',
+    rModalText: 'Are you sure you want to reset field statistics (hectares, seeds, doubles)?',
+    rModalNo: 'NO, KEEP',
+    rModalYes: 'YES, RESET',
+    dbgToolActive: 'Tune seeder unit #{n}',
+    dbgToolInactive: 'Tuning requires stm32:1 key',
+    dbgWarnTitle: 'WARNING! UNIT #{n} TUNING',
+    dbgWarnItem1: '1. Monitoring and counts for all other seeder units will be disabled/ignored.',
+    dbgWarnItem2: '2. Controller LCD will switch to Screen 9 showing unit tuning status.',
+    dbgWarnItem3: '3. Physical buttons on the controller will be disabled during tuning.',
+    dbgWarnItem4: '4. Tuning counters and parameters are NOT saved to EEPROM.',
+    dbgWarnConfirm: 'CONFIRM & ENTER',
+    dbgMenuTitle: 'UNIT TUNING MENU • UNIT #{n}',
+    dbgMenuSub: 'OTHER UNITS IGNORED • MCU BUTTONS LOCKED • NO EEPROM',
+    dbgResetTest: 'RESET RUN',
+    dbgExitBtn: 'FINISH & EXIT',
+    dbgCalTitle: 'SPEED & DRIVE CALIBRATION',
+    dbgDriveCardTitle: '1. Fixed travel / rotation',
+    dbgDriveMetersLbl: 'Meters:',
+    dbgDriveStartBtn: 'START TRAVEL ({m}m)',
+    dbgDriveStopBtn: 'STOP TRAVEL (FINISH)',
+    dbgBenchCardTitle: '2. Bench (gear teeth / disc turns)',
+    dbgBenchTeethLbl: 'Teeth / turn:',
+    dbgBenchMetersLbl: 'Meters / turn:',
+    dbgBenchApplyBtn: 'APPLY BENCH',
+    dbgCalLockedMsg: 'Calibration not done yet — sections A, B, C are disabled.',
+    dbgCalRunningMsg: 'Measuring {m}m travel... Rotate/drive and press STOP.',
+    dbgCalDoneDriveMsg: 'Travel calibration done ({m}m). Sections A, B, C active.',
+    dbgCalDoneBenchMsg: 'Bench calibration done (1 tooth = {d}m). Sections A, B, C active.',
+    dbgTitleA: 'A). TOTAL COUNT',
+    dbgLblA1: '1. Single seeds',
+    dbgLblA2: '2. Doubles (events)',
+    dbgLblA3: '3. Triplets (events)',
+    dbgLblA4: '4. Total seeds (1 + 1 + 1)',
+    dbgLblP1: 'Last inter-seed pause (ms)',
+    dbgLblP2: 'Avg inter-seed pause (ms)',
+    dbgTitleB: 'B). PER 1 METER',
+    dbgLblB1: '1. Singles (/m)',
+    dbgLblB2: '2. Doubles (/m)',
+    dbgLblB3: '3. Triplets (/m)',
+    dbgHintA1: '1. Single seeds (total count): individual seeds whose inter-seed pause exceeded the configured threshold (e.g., 10–20 ms).',
+    dbgHintA2: '2. Doubles (events per run): number of times the pause between two consecutive seeds was less than or equal to "Double threshold (ms)" (e.g., 0.1–8.0 ms).',
+    dbgHintA3: '3. Triplets (events per run): number of times three consecutive seeds passed with inter-seed pauses less than or equal to "Triplet threshold (ms)".',
+    dbgHintA4: '4. Total seeds (singles + doubles + triplets): total number of all seeds counted in the run: Singles + Doubles + Triplets.',
+    dbgHintP1: 'Last inter-seed pause (ms): actual unblocked gap duration between the last two seeds.',
+    dbgHintP2: 'Avg inter-seed pause (ms): average unblocked gap duration across all seeds recorded during the current run.',
+    dbgHintB1: '1. Singles (/m): average number of single seeds per 1 meter of travel or bench rotation (helps compare actual drop against target rate).',
+    dbgHintB2: '2. Doubles (/m): average number of double events per 1 meter of travel (shows how often two seeds are picked per meter of row).',
+    dbgHintB3: '3. Triplets (/m): average number of triple events per 1 meter of travel (indicates excessive 3-seed pick-ups per meter of row).',
+    dbgTitleC: 'C). PARAMETER TUNING (NO EEPROM)',
+    dbgLblC1: '1. Double threshold (ms):',
+    dbgLblC2: '2. Triplet threshold (ms):',
+    dbgLblC3: '3. Doubles limit (%):',
+    dbgLblC4: '4. Triplets limit (%):'
+  }
+};
+
+const LANG_STORAGE_KEY = 'seeder_ui_lang';
+const THEME_STORAGE_KEY = 'seeder_ui_theme';
+const CONN_MODE_KEY = 'seeder_conn_mode';
+const WIFI_IP_KEY = 'seeder_wifi_ip';
+const USB_BAUD_KEY = 'seeder_usb_baud';
+const BT_ADDR_KEY = 'seeder_bt_addr';
+const SAVED_DISPLAY_MODE_KEY = 'seeder_saved_display_mode';
+let helpContext = 'main';
+
+let savedDisplayMode = (function() {
+  try {
+    const saved = localStorage.getItem(SAVED_DISPLAY_MODE_KEY);
+    if (saved === 'toast' || saved === 'badge') return saved;
+  } catch (e) {}
+  return 'toast';
+})();
+
+let savedFlagActive = false;
+
+function renderSavedIndicators() {
+  const badgeEl = document.getElementById('savedBadge');
+  const toastEl = document.getElementById('savedToast');
+  const showToast = savedFlagActive && savedDisplayMode === 'toast';
+  const showBadge = savedFlagActive && savedDisplayMode === 'badge';
+  if (toastEl) toastEl.style.display = showToast ? 'block' : 'none';
+  if (badgeEl) badgeEl.style.display = showBadge ? 'block' : 'none';
+}
+
+function setSavedFlagActive(active) {
+  savedFlagActive = Boolean(active);
+  renderSavedIndicators();
+}
+
+function toggleSavedDisplayMode() {
+  savedDisplayMode = (savedDisplayMode === 'toast') ? 'badge' : 'toast';
+  try {
+    localStorage.setItem(SAVED_DISPLAY_MODE_KEY, savedDisplayMode);
+  } catch (e) {}
+  renderSavedIndicators();
+}
+
+function detectEnvironment() {
+  if (window.AndroidBridge) return 'apk';
+  if (window.location && /\/cgi-bin\/modules\/seeder_monitor\//.test(window.location.pathname)) {
+    return 'router';
+  }
+  return 'browser';
+}
+
+let envMode = detectEnvironment();
+
+function getApiBase() {
+  if (envMode === 'router') {
+    return '/cgi-bin/modules/seeder_monitor';
+  }
+  return 'http://' + wifiIp + '/cgi-bin/modules/seeder_monitor';
+}
+
+function updateEnvironmentUI() {
+  envMode = detectEnvironment();
+  const envBadge = document.getElementById('envBadge');
+  const connBlock = document.getElementById('connBlock');
+
+  if (envMode === 'router') {
+    if (envBadge) envBadge.textContent = tr('envRouter');
+    if (connBlock) connBlock.style.display = 'none';
+    if (connMode !== 'wifi') {
+      connMode = 'wifi';
+      try { localStorage.setItem(CONN_MODE_KEY, connMode); } catch (e) {}
+    }
+  } else if (envMode === 'apk') {
+    if (envBadge) envBadge.textContent = tr('envApk');
+    if (connBlock) connBlock.style.display = 'block';
+  } else {
+    if (envBadge) envBadge.textContent = tr('envBrowser');
+    if (connBlock) connBlock.style.display = 'block';
+    if (connMode !== 'wifi') {
+      connMode = 'wifi';
+      try { localStorage.setItem(CONN_MODE_KEY, connMode); } catch (e) {}
+    }
+  }
+}
+
+let connMode = (function() {
+  try {
+    const saved = localStorage.getItem(CONN_MODE_KEY);
+    if (saved === 'wifi' || saved === 'usb' || saved === 'bt') return saved;
+  } catch (e) {}
+  return 'wifi';
+})();
+
+let wifiIp = (function() {
+  try {
+    const saved = localStorage.getItem(WIFI_IP_KEY);
+    if (saved && saved.trim()) return saved.trim();
+  } catch (e) {}
+  if (window.location && window.location.hostname && window.location.hostname !== 'localhost') {
+    return window.location.hostname;
+  }
+  return '192.168.1.1';
+})();
+
+let usbBaud = (function() {
+  try {
+    const saved = parseInt(localStorage.getItem(USB_BAUD_KEY), 10);
+    if (saved === 9600 || saved === 57600 || saved === 115200) return saved;
+  } catch (e) {}
+  return 115200;
+})();
+
+let btAddr = (function() {
+  try {
+    return localStorage.getItem(BT_ADDR_KEY) || '';
+  } catch (e) {}
+  return '';
+})();
+
+function getConnOfflineText() {
+  if (envMode === 'router') return tr('connOffRouter');
+  if (connMode === 'usb') return tr('connOffUsb');
+  if (connMode === 'bt') return tr('connOffBt');
+  return tr('connOffWifi', { ip: wifiIp });
+}
+
+function getConnOnlineText() {
+  if (envMode === 'router') return tr('connOnRouter');
+  if (connMode === 'usb') return tr('connOnUsb');
+  if (connMode === 'bt') return tr('connOnBt');
+  return tr('connOnWifi', { ip: wifiIp });
+}
+
+function updateConnRowsVisibility() {
+  ['wifi', 'usb', 'bt'].forEach(m => {
+    const btn = document.getElementById('modeBtn_' + m);
+    if (btn) btn.classList.toggle('active', m === connMode);
+  });
+  const wRow = document.getElementById('wifiIpRow');
+  const uRow = document.getElementById('usbBaudRow');
+  const bRow = document.getElementById('btDeviceRow');
+  if (wRow) wRow.style.display = (connMode === 'wifi') ? 'flex' : 'none';
+  if (uRow) uRow.style.display = (connMode === 'usb') ? 'flex' : 'none';
+  if (bRow) bRow.style.display = (connMode === 'bt') ? 'flex' : 'none';
+
+  const ipEl = document.getElementById('inWifiIp');
+  if (ipEl && document.activeElement !== ipEl) ipEl.value = wifiIp;
+  const baudEl = document.getElementById('inUsbBaud');
+  if (baudEl && document.activeElement !== baudEl) baudEl.value = String(usbBaud);
+}
+
+function refreshBtDevices(userInitiated) {
+  if (!window.AndroidBridge) return;
+  const fn = window.AndroidBridge.getPairedBluetoothDevices || window.AndroidBridge.getBluetoothDevices;
+  if (typeof fn !== 'function') return;
+  try {
+    const raw = fn.call(window.AndroidBridge);
+    const list = JSON.parse(raw || '[]');
+    const sel = document.getElementById('inBtDevice');
+    if (!sel) return;
+    const prev = btAddr || sel.value;
+    sel.innerHTML = '';
+    const defOpt = document.createElement('option');
+    defOpt.value = '';
+    defOpt.textContent = tr('btSelectPlaceholder');
+    sel.appendChild(defOpt);
+
+    list.forEach(dev => {
+      const addr = dev.mac || dev.address || '';
+      if (!addr) return;
+      const opt = document.createElement('option');
+      opt.value = addr;
+      opt.textContent = (dev.name || 'BT') + ' (' + addr + ')';
+      sel.appendChild(opt);
+    });
+    if (prev) sel.value = prev;
+    if (userInitiated && list.length > 0 && !sel.value) {
+      const firstAddr = list[0].mac || list[0].address || '';
+      if (firstAddr) {
+        sel.value = firstAddr;
+        saveConnSettings();
+      }
+    }
+  } catch (e) {}
+}
+
+function syncSettingsToNative() {
+  if (!window.AndroidBridge) return;
+  try {
+    if (typeof window.AndroidBridge.setConnectionConfig === 'function') {
+      window.AndroidBridge.setConnectionConfig(connMode, wifiIp, usbBaud, btAddr);
+    } else if (typeof window.AndroidBridge.saveTransportConfig === 'function') {
+      window.AndroidBridge.saveTransportConfig(connMode, wifiIp, usbBaud, btAddr);
+    }
+  } catch (e) {}
+}
+
+window.initAndroidBridgeConfig = function() {
+  updateEnvironmentUI();
+  if (!window.AndroidBridge || typeof window.AndroidBridge.getConfig !== 'function') return;
+  try {
+    const cfg = JSON.parse(window.AndroidBridge.getConfig() || '{}');
+    if (cfg.mode === 'wifi' || cfg.mode === 'usb' || cfg.mode === 'bt') {
+      connMode = cfg.mode;
+      try { localStorage.setItem(CONN_MODE_KEY, connMode); } catch (e) {}
+    }
+    if (cfg.ip && String(cfg.ip).trim()) {
+      wifiIp = String(cfg.ip).trim();
+      try { localStorage.setItem(WIFI_IP_KEY, wifiIp); } catch (e) {}
+    }
+    if (cfg.baud) {
+      usbBaud = parseInt(cfg.baud, 10) || 115200;
+      try { localStorage.setItem(USB_BAUD_KEY, String(usbBaud)); } catch (e) {}
+    }
+    if (cfg.btMac !== undefined) {
+      btAddr = String(cfg.btMac || '');
+      try { localStorage.setItem(BT_ADDR_KEY, btAddr); } catch (e) {}
+    }
+    updateEnvironmentUI();
+    updateConnRowsVisibility();
+    if (connMode === 'bt') refreshBtDevices(false);
+  } catch (e) {}
+};
+
+function setConnMode(mode) {
+  if (mode !== 'wifi' && mode !== 'usb' && mode !== 'bt') return;
+  connMode = mode;
+  try { localStorage.setItem(CONN_MODE_KEY, connMode); } catch (e) {}
+  updateConnRowsVisibility();
+  if (connMode === 'bt') refreshBtDevices(false);
+  syncSettingsToNative();
+  updateUI({ offline: 1 });
+}
+
+function saveConnSettings() {
+  const ipEl = document.getElementById('inWifiIp');
+  if (ipEl) {
+    const cleanIp = ipEl.value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+    if (cleanIp) {
+      wifiIp = cleanIp;
+      ipEl.value = wifiIp;
+      try { localStorage.setItem(WIFI_IP_KEY, wifiIp); } catch (e) {}
+    }
+  }
+  const baudEl = document.getElementById('inUsbBaud');
+  if (baudEl) {
+    usbBaud = parseInt(baudEl.value, 10) || 115200;
+    try { localStorage.setItem(USB_BAUD_KEY, String(usbBaud)); } catch (e) {}
+  }
+  const btEl = document.getElementById('inBtDevice');
+  if (btEl) {
+    btAddr = btEl.value || '';
+    try { localStorage.setItem(BT_ADDR_KEY, btAddr); } catch (e) {}
+  }
+  syncSettingsToNative();
+  updateUI({ offline: 1 });
+  if (window.AndroidBridge && typeof window.AndroidBridge.pollTelemetry === 'function') {
+    try { window.AndroidBridge.pollTelemetry(); } catch (e) {}
+  }
+}
+
+function reconnectUsb() {
+  saveConnSettings();
+  if (window.AndroidBridge && typeof window.AndroidBridge.reconnectUsb === 'function') {
+    try { window.AndroidBridge.reconnectUsb(); } catch (e) {}
+  }
+}
+
+function detectInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light' || saved === 'modern') return saved;
+  } catch (e) {}
+  return 'dark';
+}
+
+let currentTheme = detectInitialTheme();
+
+function applyTheme(theme) {
+  if (theme !== 'dark' && theme !== 'light' && theme !== 'modern') theme = 'dark';
+  currentTheme = theme;
+  if (theme === 'dark') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+  ['dark', 'light', 'modern'].forEach(t => {
+    const btn = document.getElementById('themeBtn_' + t);
+    if (btn) btn.classList.toggle('active', t === theme);
+  });
+}
+
+function setTheme(theme) {
+  applyTheme(theme);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+  } catch (e) {}
+}
+
+function detectInitialLang() {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved && I18N[saved]) return saved;
+  } catch (e) {}
+
+  const langs = (navigator.languages && navigator.languages.length)
+    ? navigator.languages
+    : [navigator.language || navigator.userLanguage || 'uk'];
+
+  for (let i = 0; i < langs.length; i++) {
+    const code = String(langs[i]).toLowerCase();
+    if (code.startsWith('uk')) return 'uk';
+    if (code.startsWith('ru')) return 'ru';
+    if (code.startsWith('en')) return 'en';
+  }
+  return 'uk';
+}
+
+let currentLang = detectInitialLang();
+
+window.applyAndroidSystemLang = function(sysLang) {
+  try {
+    if (localStorage.getItem(LANG_STORAGE_KEY)) return;
+  } catch (e) {}
+  const code = String(sysLang || '').toLowerCase();
+  if (code.startsWith('uk')) setLanguage('uk');
+  else if (code.startsWith('ru')) setLanguage('ru');
+  else if (code.startsWith('en')) setLanguage('en');
+};
+
+function tr(key, vars) {
+  const dict = I18N[currentLang] || I18N.uk;
+  let str = dict[key] !== undefined ? dict[key] : (I18N.uk[key] || key);
+  if (vars) {
+    Object.keys(vars).forEach(k => {
+      str = str.replace('{' + k + '}', vars[k]);
+    });
+  }
+  return str;
+}
+
+function fmtStat(val, decimals) {
+  const num = Number(val);
+  if (!isFinite(num) || num === 0) return '0';
+  const str = num.toFixed(decimals);
+  return Number(str) === 0 ? '0' : str;
+}
+
+function stripSlaveFromHelpHtml(html) {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = html;
+  wrap.querySelectorAll('.help-sec').forEach(sec => {
+    const h4 = sec.querySelector('h4');
+    if (h4 && /slave/i.test(h4.textContent)) {
+      sec.remove();
+      return;
+    }
+    sec.querySelectorAll('p').forEach(p => {
+      if (/slave/i.test(p.textContent)) {
+        p.remove();
+      }
+    });
+  });
+  return wrap.innerHTML;
+}
+
+let currentLinkState = 0;
+
+function applyLinkRowMode() {
+  const lbl = document.getElementById('lblCfgLink');
+  if (lbl) {
+    lbl.textContent = isStm32DirectMode ? tr('lblCfgGearDirect') : tr('lblCfgLink');
+  }
+  updateLinkButtons(currentLinkState);
+}
+
+function updateLinkButtons(val) {
+  const isOn = String(val) === '1';
+  currentLinkState = isOn ? 1 : 0;
+  const btn = document.getElementById('linkToggleBtn');
+  if (!btn) return;
+  btn.className = 'toggle-single-btn ' + (isOn ? 'is-on' : 'is-off');
+  if (isStm32DirectMode) {
+    btn.textContent = isOn ? tr('gearDirect1') : tr('gearDirect0');
+  } else {
+    btn.textContent = isOn ? tr('link1') : tr('link0');
+  }
+}
+
+function toggleLinkMode() {
+  const nextVal = currentLinkState === 1 ? '0' : '1';
+  updateLinkButtons(nextVal);
+  onSelectChange('inLink', 'LINK', nextVal);
+}
+
+function renderHelpContent() {
+  const titleEl = document.getElementById('hModalTitle');
+  const bodyEl = document.getElementById('hModalBody');
+  if (!bodyEl) return;
+  if (helpContext === 'debug') {
+    if (titleEl) titleEl.textContent = tr('dbgHelpTitle');
+    bodyEl.innerHTML = tr('dbgHelpHtml');
+    return;
+  }
+  if (titleEl) titleEl.textContent = tr('helpTitle');
+  const rawHtml = tr('helpHtml');
+  bodyEl.innerHTML = isStm32DirectMode ? stripSlaveFromHelpHtml(rawHtml) : rawHtml;
+}
+
+function applyDirectModeVisibility(isDirect) {
+  const prevDirect = isStm32DirectMode;
+  isStm32DirectMode = Boolean(isDirect);
+
+  const slvBadge = document.getElementById('slvBadge');
+  if (slvBadge) {
+    slvBadge.style.display = isStm32DirectMode ? 'none' : '';
+  }
+
+  const linkRow = document.getElementById('cfgLinkRow');
+  if (linkRow) {
+    linkRow.style.display = 'flex';
+  }
+  applyLinkRowMode();
+
+  if (prevDirect !== isStm32DirectMode && helpContext === 'main') {
+    renderHelpContent();
+  }
+}
+
+function applyStaticTranslations() {
+  updateEnvironmentUI();
+  document.documentElement.lang = currentLang;
+  document.title = tr('pageTitle');
+
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+
+  ['uk', 'ru', 'en'].forEach(code => {
+    const btn = document.getElementById('langBtn_' + code);
+    if (btn) btn.classList.toggle('active', code === currentLang);
+  });
+
+  if (envMode === 'router') setText('envBadge', tr('envRouter'));
+  else if (envMode === 'apk') setText('envBadge', tr('envApk'));
+  else setText('envBadge', tr('envBrowser'));
+
+  setText('connSecTitle', tr('connSecTitle'));
+  setText('lblConnMode', tr('lblConnMode'));
+  setText('modeBtn_wifi', tr('modeWifi'));
+  setText('modeBtn_usb', tr('modeUsb'));
+  setText('modeBtn_bt', tr('modeBt'));
+  setText('lblWifiIp', tr('lblWifiIp'));
+  setText('lblUsbBaud', tr('lblUsbBaud'));
+  setText('lblBtDevice', tr('lblBtDevice'));
+  refreshBtDevices(false);
+
+  setText('lblTheme', tr('lblTheme'));
+  setText('themeBtn_dark', tr('themeDark'));
+  setText('themeBtn_light', tr('themeLight'));
+  setText('themeBtn_modern', tr('themeModern'));
+
+  const helpBtn = document.getElementById('helpBtn');
+  if (helpBtn) {
+    helpBtn.setAttribute('aria-label', tr('helpAria'));
+    helpBtn.setAttribute('title', tr('helpAria'));
+  }
+  const dbgHelpBtn = document.getElementById('dbgHelpBtn');
+  if (dbgHelpBtn) {
+    dbgHelpBtn.setAttribute('aria-label', tr('dbgHelpAria'));
+    dbgHelpBtn.setAttribute('title', tr('dbgHelpAria'));
+  }
+  setText('hModalClose', tr('mClose'));
+  renderHelpContent();
+
+  const cfgBtn = document.getElementById('cfgBtn');
+  if (cfgBtn) {
+    cfgBtn.setAttribute('aria-label', tr('settingsAria'));
+    cfgBtn.setAttribute('title', tr('settingsAria'));
+  }
+
+  setText('calFsCancelBtn', tr('rModalCancel'));
+  setText('calFsBadge', tr('calFsBadge'));
+
+  setText('savedBadge', tr('saved'));
+  setText('savedToast', tr('saved'));
+  setText('lblSpd', tr('lblSpd'));
+  setText('subSpd', tr('subSpd'));
+  setText('lblArea', tr('lblArea'));
+  setText('lblSeeds', tr('lblSeeds'));
+  setText('lblNorm', tr('lblNorm'));
+  setText('secSeedTitle', tr('secSeedTitle'));
+  setText('secGearTitle', tr('secGearTitle'));
+  setText('testBeepBtn', tr('testBeep'));
+  setText('saveBtn', tr('saveBtn'));
+  setText('resetBtn', tr('resetBtn'));
+
+  setText('cfgTitle', tr('cfgTitle'));
+  setText('lblLang', tr('lblLang'));
+  setText('lblCrop', tr('lblCrop'));
+  setText('optCrop0', tr('crop0'));
+  setText('optCrop1', tr('crop1'));
+  setText('optCrop2', tr('crop2'));
+  setText('optCrop3', tr('crop3'));
+  setText('lblCfgNorm', tr('lblCfgNorm'));
+  setText('lblCfgWidth', tr('lblCfgWidth'));
+  setText('lblCfgDbl', tr('lblCfgDbl'));
+  setText('lblCfgLim', tr('lblCfgLim'));
+  applyLinkRowMode();
+  setText('lblCfgTeeth', tr('lblCfgTeeth'));
+  updateTeeth10mSub();
+  setText('lblCfgSlip', tr('lblCfgSlip'));
+  setText('lblCfgWheel', tr('lblCfgWheel'));
+  updateWheelImpSub();
+  setText('bypSecTitle', tr('bypSecTitle'));
+  setText('bypBtnL', tr('bypL'));
+  setText('bypBtnR', tr('bypR'));
+
+  setText('mCloseBtn', tr('mClose'));
+  setText('mLblSeedSt', tr('mLblSeedSt'));
+  setText('mLblGearSt', tr('mLblGearSt'));
+  setText('mLblSeeds', tr('mLblSeeds'));
+  setText('mLblDbls', tr('mLblDbls'));
+  setText('mLblSha', tr('mLblSha'));
+  setText('mLblShare', tr('mLblShare'));
+
+  setText('rModalTitle', tr('rModalTitle'));
+  setText('rModalCancelTop', tr('rModalCancel'));
+  setText('rModalText', tr('rModalText'));
+  setText('rModalNoBtn', tr('rModalNo'));
+  setText('rModalYesBtn', tr('rModalYes'));
+
+  setText('dbgWarnCancelBtn', tr('rModalCancel'));
+  setText('dbgWarnConfirmBtn', tr('dbgWarnConfirm'));
+  setText('dbgWarnItem1', tr('dbgWarnItem1'));
+  setText('dbgWarnItem2', tr('dbgWarnItem2'));
+  setText('dbgWarnItem3', tr('dbgWarnItem3'));
+  setText('dbgWarnItem4', tr('dbgWarnItem4'));
+
+  setText('dbgMenuSub', tr('dbgMenuSub'));
+  setText('dbgResetTestBtn', tr('dbgResetTest'));
+  setText('dbgExitBtn', tr('dbgExitBtn'));
+  setText('dbgCalTitle', tr('dbgCalTitle'));
+  setText('dbgDriveCardTitle', tr('dbgDriveCardTitle'));
+  setText('dbgDriveMetersLbl', tr('dbgDriveMetersLbl'));
+  setText('dbgBenchCardTitle', tr('dbgBenchCardTitle'));
+  setText('dbgBenchTeethLbl', tr('dbgBenchTeethLbl'));
+  setText('dbgBenchMetersLbl', tr('dbgBenchMetersLbl'));
+  setText('dbgBenchApplyBtn', tr('dbgBenchApplyBtn'));
+  setText('dbgTitleA', tr('dbgTitleA'));
+  setText('dbgLblA1', tr('dbgLblA1'));
+  setText('dbgLblA2', tr('dbgLblA2'));
+  setText('dbgLblA3', tr('dbgLblA3'));
+  setText('dbgLblA4', tr('dbgLblA4'));
+  setText('dbgLblP1', tr('dbgLblP1'));
+  setText('dbgLblP2', tr('dbgLblP2'));
+  setText('dbgTitleB', tr('dbgTitleB'));
+  setText('dbgLblB1', tr('dbgLblB1'));
+  setText('dbgLblB2', tr('dbgLblB2'));
+  setText('dbgLblB3', tr('dbgLblB3'));
+  setText('dbgTitleC', tr('dbgTitleC'));
+  setText('dbgLblC1', tr('dbgLblC1'));
+  setText('dbgLblC2', tr('dbgLblC2'));
+  setText('dbgLblC3', tr('dbgLblC3'));
+  setText('dbgLblC4', tr('dbgLblC4'));
+
+  for (let i = 0; i < seedCards.length; i++) {
+    seedCards[i].numEl.textContent = tr('coulterNum', { n: i + 1 });
+  }
+  for (let i = 0; i < gearCards.length; i++) {
+    gearCards[i].numEl.textContent = tr('driveNum', { n: i + 1 });
+  }
+
+  renderCalFullscreen();
+  updateDebugToolButtonState();
+  renderDebugMenu();
+  renderDbgMetricHints();
+
+  if (latestData) {
+    updateUI(latestData);
+  } else {
+    setText('connBadge', getConnOfflineText());
+    setSoundIconState(false);
+    setText('calBtn', tr('cal0'));
+    setText('vSpd', '0');
+    setText('vArea', '0 ' + tr('areaUnit'));
+    setText('vDist', tr('distFmt', { v: '0' }));
+    setText('vSha', tr('shaFmt', { v: '0' }));
+    setText('vDbl', tr('dblFmt', { b: 0, t: 0 }));
+    for (let i = 0; i < seedCards.length; i++) {
+      seedCards[i].stEl.textContent = I18N[currentLang].stShort[0];
+      seedCards[i].cntEl.textContent = tr('cntFmt', { y: 0, j: 0 });
+    }
+    for (let i = 0; i < gearCards.length; i++) {
+      gearCards[i].stEl.textContent = I18N[currentLang].gShort[0];
+    }
+  }
+}
+
+function setLanguage(lang) {
+  if (!I18N[lang]) return;
+  currentLang = lang;
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch (e) {}
+  applyStaticTranslations();
+}
+
+let audioCtx = null;
+let lastAlarmBeep = 0;
+let cfgOpen = false;
+let selectedRow = -1;
+let latestData = null;
+let lastModalOpenTime = 0;
+let isStm32DirectMode = false;
+
+let calUiStep = 0;
+let calTapLockUntil = 0;
+let calDoneTimer = null;
+let calStartSeedsSnap = 0;
+let lastCalDistSnap = 0;
+let lastCalNormSnap = 0;
+let calErrorMsg = '';
+let calWarnMsg = '';
+
+let dbgMenuOpen = false;
+let dbgTargetRow = 0;
+let dbgCalMode = 0;
+let dbgCalRunState = 0;
+let dbgCalMeters = 10.0;
+let dbgBenchTeeth = 28;
+let dbgBenchMeters = 1.0;
+let dbgDistPerToothM = 0.0;
+let dbgDblMs = 8.0;
+let dbgTrpMs = 8.0;
+let dbgDblLim = 15;
+let dbgTrpLim = 5;
+let dbgActiveHintA = '';
+let dbgActiveHintB = '';
+let dbgDriveToggleLockUntil = 0;
+let dbgCalCompleted = false;
+
+function toggleDbgMetricHint(sec, code) {
+  if (sec === 'A') {
+    dbgActiveHintA = (dbgActiveHintA === code) ? '' : code;
+  } else if (sec === 'B') {
+    dbgActiveHintB = (dbgActiveHintB === code) ? '' : code;
+  }
+  renderDbgMetricHints();
+}
+
+function renderDbgMetricHints() {
+  const hintMap = {
+    a1: 'dbgHintA1',
+    a2: 'dbgHintA2',
+    a3: 'dbgHintA3',
+    a4: 'dbgHintA4',
+    p1: 'dbgHintP1',
+    p2: 'dbgHintP2',
+    b1: 'dbgHintB1',
+    b2: 'dbgHintB2',
+    b3: 'dbgHintB3'
+  };
+  ['a1', 'a2', 'a3', 'a4', 'p1', 'p2'].forEach(k => {
+    const box = document.getElementById('dbgBox' + k.toUpperCase());
+    if (box) box.classList.toggle('info-active', dbgActiveHintA === k);
+  });
+  ['b1', 'b2', 'b3'].forEach(k => {
+    const box = document.getElementById('dbgBox' + k.toUpperCase());
+    if (box) box.classList.toggle('info-active', dbgActiveHintB === k);
+  });
+
+  const hintAEl = document.getElementById('dbgHintA');
+  if (hintAEl) {
+    if (dbgActiveHintA && hintMap[dbgActiveHintA]) {
+      hintAEl.textContent = tr(hintMap[dbgActiveHintA]);
+      hintAEl.classList.add('visible');
+    } else {
+      hintAEl.textContent = '';
+      hintAEl.classList.remove('visible');
+    }
+  }
+
+  const hintBEl = document.getElementById('dbgHintB');
+  if (hintBEl) {
+    if (dbgActiveHintB && hintMap[dbgActiveHintB]) {
+      hintBEl.textContent = tr(hintMap[dbgActiveHintB]);
+      hintBEl.classList.add('visible');
+    } else {
+      hintBEl.textContent = '';
+      hintBEl.classList.remove('visible');
+    }
+  }
+}
+
+function unlockAudioContext() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx.state === 'running') {
+      document.removeEventListener('touchstart', unlockAudioContext);
+      document.removeEventListener('click', unlockAudioContext);
+    }
+  } catch (e) {}
+}
+document.addEventListener('touchstart', unlockAudioContext, { passive: true });
+document.addEventListener('click', unlockAudioContext, { passive: true });
+
+const optState = {
+  mute: false,
+  bypSpd: [1, 1],
+  bypSeed: [true, true, true, true, true, true, true, true],
+  bypGear: [true, true, true, true, true, true, true, true],
+  fakeCount: [false, false, false, false, false, false, false, false]
+};
+const lastToggleTime = {};
+
+const FREEZE_MS = 2500;
+const freezeUntil = {};
+const stepTimers = {};
+
+const PARAM_CFG = {
+  inNorm:  { cmd: 'NORM',  min: 0.5, max: 25.0, decimals: 1, val: 5.0 },
+  inWidth: { cmd: 'WIDTH', min: 0.5, max: 20.0, decimals: 1, val: 5.6 },
+  inDbl:   { cmd: 'DBL',   min: 0.0, max: 80,   decimals: 1, val: 18  },
+  inLim:   { cmd: 'LIM',   min: 0,   max: 50,   decimals: 0, val: 15  },
+  inTeeth: { cmd: 'TEETH', min: 0.0, max: 200.0, decimals: 1, val: 0.0 },
+  inSlip:  { cmd: 'SLIP',  min: 0.0, max: 60,   decimals: 0, val: 25  }
+};
+
+const seedCards = [];
+const gearCards = [];
+
+function initCards() {
+  const sContainer = document.getElementById('seedRows');
+  const gContainer = document.getElementById('gearRows');
+
+  for (let i = 0; i < 8; i++) {
+    const triggerOpen = () => {
+      const now = Date.now();
+      if (now - lastModalOpenTime < 300) return;
+      lastModalOpenTime = now;
+      openRowModal(i);
+    };
+
+    const sBox = document.createElement('div');
+    sBox.className = 'row-box clickable st-stop';
+    sBox.tabIndex = 0;
+    sBox.setAttribute('role', 'button');
+    sBox.innerHTML = `<div class="r-num">${tr('coulterNum', { n: i + 1 })}</div><div class="r-st">${I18N[currentLang].stShort[0]}</div><div class="r-cnt">${tr('cntFmt', { y: 0, j: 0 })}</div>`;
+    sBox.addEventListener('click', triggerOpen);
+    sBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerOpen(); }
+    });
+    sContainer.appendChild(sBox);
+    seedCards.push({
+      box: sBox,
+      numEl: sBox.querySelector('.r-num'),
+      stEl: sBox.querySelector('.r-st'),
+      cntEl: sBox.querySelector('.r-cnt')
+    });
+
+    const gBox = document.createElement('div');
+    gBox.className = 'row-box clickable st-off';
+    gBox.tabIndex = 0;
+    gBox.setAttribute('role', 'button');
+    gBox.innerHTML = `<div class="r-num">${tr('driveNum', { n: i + 1 })}</div><div class="r-st">${I18N[currentLang].gShort[0]}</div>`;
+    gBox.addEventListener('click', triggerOpen);
+    gBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerOpen(); }
+    });
+    gContainer.appendChild(gBox);
+    gearCards.push({
+      box: gBox,
+      numEl: gBox.querySelector('.r-num'),
+      stEl: gBox.querySelector('.r-st')
+    });
+  }
+}
+
+function toggleCfg() {
+  cfgOpen = !cfgOpen;
+  document.getElementById('cfgPanel').style.display = cfgOpen ? 'block' : 'none';
+  const cfgBtn = document.getElementById('cfgBtn');
+  if (cfgBtn) cfgBtn.classList.toggle('open', cfgOpen);
+}
+
+function openHelpModal(ctx) {
+  helpContext = (ctx === 'debug') ? 'debug' : 'main';
+  renderHelpContent();
+  document.getElementById('helpModal').style.display = 'flex';
+}
+
+function closeHelpModal() {
+  document.getElementById('helpModal').style.display = 'none';
+  helpContext = dbgMenuOpen ? 'debug' : 'main';
+}
+
+function sendCmd(c) {
+  if (envMode === 'apk' && window.AndroidBridge && typeof window.AndroidBridge.sendCommand === 'function') {
+    try {
+      window.AndroidBridge.sendCommand(c);
+      return;
+    } catch (e) {}
+  }
+  fetch(getApiBase() + '/cmd?c=' + encodeURIComponent(c)).catch(() => {});
+}
+
+function updateDebugToolButtonState() {
+  const btn = document.getElementById('mDebugToolBtn');
+  if (!btn) return;
+  const n = (selectedRow >= 0) ? (selectedRow + 1) : 1;
+  if (isStm32DirectMode) {
+    btn.classList.remove('disabled-tool');
+    btn.setAttribute('aria-disabled', 'false');
+    const lbl = tr('dbgToolActive', { n });
+    btn.title = lbl;
+    btn.setAttribute('aria-label', lbl);
+  } else {
+    btn.classList.add('disabled-tool');
+    btn.setAttribute('aria-disabled', 'true');
+    const lbl = tr('dbgToolInactive');
+    btn.title = lbl;
+    btn.setAttribute('aria-label', lbl);
+  }
+}
+
+function onDebugToolClick() {
+  if (!isStm32DirectMode || selectedRow < 0) return;
+  dbgTargetRow = selectedRow;
+  closeRowModal();
+  document.getElementById('dbgWarnTitle').textContent = tr('dbgWarnTitle', { n: dbgTargetRow + 1 });
+  document.getElementById('dbgWarnScreen').style.display = 'flex';
+}
+
+function closeDebugWarning() {
+  document.getElementById('dbgWarnScreen').style.display = 'none';
+}
+
+function confirmEnterDebugMenu() {
+  closeDebugWarning();
+  delete freezeUntil['dbg'];
+  delete freezeUntil['dbgCal'];
+  dbgDriveToggleLockUntil = 0;
+  dbgCalCompleted = false;
+  dbgMenuOpen = true;
+  helpContext = 'debug';
+  dbgActiveHintA = '';
+  dbgActiveHintB = '';
+  dbgCalMode = 0;
+  dbgCalRunState = 0;
+  dbgCalMeters = 10.0;
+  dbgBenchTeeth = Math.max(1, Math.round(PARAM_CFG.inTeeth.val) || 28);
+  dbgBenchMeters = 1.0;
+  dbgDistPerToothM = 0.0;
+  const basePauseThr = Math.min(8.0, Math.max(0.1, Number(PARAM_CFG.inDbl.val) || 8.0));
+  dbgDblMs = basePauseThr;
+  dbgTrpMs = basePauseThr;
+  dbgDblLim = Number(PARAM_CFG.inLim.val) || 15;
+  dbgTrpLim = 5;
+
+  document.getElementById('dbgMenuScreen').style.display = 'block';
+  sendCmd('DBG_START:' + dbgTargetRow);
+  renderDebugMenu();
+  renderDbgMetricHints();
+}
+
+function exitDebugMenu() {
+  freezeUntil['dbg'] = Date.now() + FREEZE_MS;
+  delete freezeUntil['dbgCal'];
+  dbgDriveToggleLockUntil = 0;
+  dbgCalCompleted = false;
+  sendCmd('DBG_STOP');
+  dbgMenuOpen = false;
+  helpContext = 'main';
+  dbgActiveHintA = '';
+  dbgActiveHintB = '';
+  dbgCalMode = 0;
+  dbgCalRunState = 0;
+  if (latestData) latestData.dbg = 0;
+  renderDbgMetricHints();
+  document.getElementById('dbgMenuScreen').style.display = 'none';
+}
+
+function resetDebugTest() {
+  sendCmd('DBG_RST');
+}
+
+function stepDbgMeters(delta) {
+  if (dbgCalRunState === 1) return;
+  dbgCalMeters = Math.max(1.0, Math.min(100.0, Math.round((dbgCalMeters + delta) * 10) / 10));
+  renderDebugMenu();
+}
+
+function stepDbgBenchTeeth(delta) {
+  dbgBenchTeeth = Math.max(1, Math.min(200, dbgBenchTeeth + delta));
+  renderDebugMenu();
+}
+
+function stepDbgBenchMeters(delta) {
+  dbgBenchMeters = Math.max(0.1, Math.min(20.0, Math.round((dbgBenchMeters + delta) * 10) / 10));
+  renderDebugMenu();
+}
+
+function toggleDbgDriveCal() {
+  const now = Date.now();
+  if (now < dbgDriveToggleLockUntil) return;
+  dbgDriveToggleLockUntil = now + 450;
+
+  if (dbgCalRunState !== 1) {
+    dbgCalMode = 1;
+    dbgCalRunState = 1;
+    dbgCalCompleted = false;
+    dbgDistPerToothM = 0.0;
+    freezeUntil['dbgCal'] = now + 4000;
+    if (latestData) {
+      latestData.dcm = 1;
+      latestData.dcs = 1;
+      latestData.dm = dbgCalMeters;
+    }
+    sendCmd('DBG_DRIVE_START:' + dbgCalMeters.toFixed(1));
+  } else {
+    dbgCalMode = 1;
+    dbgCalRunState = 2;
+    dbgCalCompleted = true;
+    freezeUntil['dbgCal'] = now + 4000;
+    if (latestData) {
+      latestData.dcm = 1;
+      latestData.dcs = 2;
+      latestData.dm = dbgCalMeters;
+    }
+    sendCmd('DBG_DRIVE_STOP');
+  }
+  renderDebugMenu(latestData);
+}
+
+function applyDbgBenchCal() {
+  const now = Date.now();
+  dbgCalMode = 2;
+  dbgCalRunState = 2;
+  dbgCalCompleted = true;
+  dbgDistPerToothM = dbgBenchMeters / dbgBenchTeeth;
+  freezeUntil['dbgCal'] = now + 4000;
+  if (latestData) {
+    latestData.dcm = 2;
+    latestData.dcs = 2;
+  }
+  sendCmd('DBG_BENCH:' + dbgBenchTeeth + ',' + dbgBenchMeters.toFixed(2));
+  renderDebugMenu(latestData);
+}
+
+function stepDbgParam(kind, delta) {
+  if (kind === 'dblMs') {
+    dbgDblMs = Math.max(0.1, Math.min(80.0, Math.round((dbgDblMs + delta) * 10) / 10));
+    freezeUntil['dbgDblMs'] = Date.now() + FREEZE_MS;
+    sendCmd('DBG_DBL:' + dbgDblMs.toFixed(1));
+  } else if (kind === 'trpMs') {
+    dbgTrpMs = Math.max(0.1, Math.min(80.0, Math.round((dbgTrpMs + delta) * 10) / 10));
+    freezeUntil['dbgTrpMs'] = Date.now() + FREEZE_MS;
+    sendCmd('DBG_TRP:' + dbgTrpMs.toFixed(1));
+  } else if (kind === 'dblLim') {
+    dbgDblLim = Math.max(0, Math.min(80, dbgDblLim + delta));
+    freezeUntil['dbgDblLim'] = Date.now() + FREEZE_MS;
+    sendCmd('DBG_DLIM:' + dbgDblLim);
+  } else if (kind === 'trpLim') {
+    dbgTrpLim = Math.max(0, Math.min(80, dbgTrpLim + delta));
+    freezeUntil['dbgTrpLim'] = Date.now() + FREEZE_MS;
+    sendCmd('DBG_TLIM:' + dbgTrpLim);
+  }
+  renderDebugMenu(latestData);
+}
+
+function renderDebugMenu(d) {
+  if (!dbgMenuOpen) return;
+  const rowNum = (d && d.dr !== undefined) ? (Number(d.dr) + 1) : (dbgTargetRow + 1);
+  document.getElementById('dbgMenuTitle').textContent = tr('dbgMenuTitle', { n: rowNum });
+
+  const calMode = dbgCalMode;
+  const calRun = dbgCalRunState;
+  const isCalibrated = (calRun === 2 && calMode > 0);
+
+  document.getElementById('dbgCalMetersVal').textContent = dbgCalMeters.toFixed(1);
+  document.getElementById('dbgBenchTeethVal').textContent = String(dbgBenchTeeth);
+  document.getElementById('dbgBenchMetersVal').textContent = dbgBenchMeters.toFixed(1);
+
+  document.getElementById('dbgModeCardDrive').classList.toggle('active-mode', calMode === 1);
+  document.getElementById('dbgModeCardBench').classList.toggle('active-mode', calMode === 2);
+
+  const driveBtn = document.getElementById('dbgDriveActionBtn');
+  if (calMode === 1 && calRun === 1) {
+    driveBtn.textContent = tr('dbgDriveStopBtn');
+    driveBtn.className = 'danger';
+  } else {
+    driveBtn.textContent = tr('dbgDriveStartBtn', { m: dbgCalMeters.toFixed(1) });
+    driveBtn.className = 'primary';
+  }
+
+  const stEl = document.getElementById('dbgCalStatus');
+  if (calMode === 1 && calRun === 1) {
+    stEl.className = 'dbg-cal-status-bar';
+    stEl.textContent = tr('dbgCalRunningMsg', { m: dbgCalMeters.toFixed(1) });
+  } else if (isCalibrated && calMode === 1) {
+    const mVal = (d && d.dm !== undefined) ? Number(d.dm).toFixed(2) : dbgCalMeters.toFixed(2);
+    stEl.className = 'dbg-cal-status-bar ready';
+    stEl.textContent = tr('dbgCalDoneDriveMsg', { m: mVal });
+  } else if (isCalibrated && calMode === 2) {
+    const toothDist = dbgDistPerToothM > 0 ? dbgDistPerToothM.toFixed(3) : (dbgBenchMeters / dbgBenchTeeth).toFixed(3);
+    stEl.className = 'dbg-cal-status-bar ready';
+    stEl.textContent = tr('dbgCalDoneBenchMsg', { d: toothDist });
+  } else {
+    stEl.className = 'dbg-cal-status-bar';
+    stEl.textContent = tr('dbgCalLockedMsg');
+  }
+
+  document.getElementById('dbgSecA').classList.toggle('locked', !isCalibrated);
+  document.getElementById('dbgSecB').classList.toggle('locked', !isCalibrated);
+  document.getElementById('dbgSecC').classList.toggle('locked', !isCalibrated);
+
+  const sCnt = (d && d.ds !== undefined) ? Number(d.ds) : 0;
+  const dCnt = (d && d.dd !== undefined) ? Number(d.dd) : 0;
+  const tCnt = (d && d.dt !== undefined) ? Number(d.dt) : 0;
+  const totalSeedsCnt = (d && d.dall !== undefined) ? Number(d.dall) : (sCnt + dCnt * 2 + tCnt * 3);
+
+  document.getElementById('dbgValA1').textContent = String(sCnt);
+  document.getElementById('dbgValA2').textContent = String(dCnt);
+  document.getElementById('dbgValA3').textContent = String(tCnt);
+  document.getElementById('dbgValA4').textContent = String(totalSeedsCnt);
+
+  const lastPauseMs = (d && d.dpl !== undefined && Number(d.dpl) >= 0) ? Number(d.dpl).toFixed(1) : '--';
+  const avgPauseMs = (d && d.dpa !== undefined && Number(d.dpa) >= 0) ? Number(d.dpa).toFixed(1) : '--';
+  document.getElementById('dbgValP1').textContent = lastPauseMs;
+  document.getElementById('dbgValP2').textContent = avgPauseMs;
+
+  const sPerM = (d && d.dsm !== undefined) ? Number(d.dsm) : 0;
+  const dPerM = (d && d.ddm !== undefined) ? Number(d.ddm) : 0;
+  const tPerM = (d && d.dtm !== undefined) ? Number(d.dtm) : 0;
+
+  document.getElementById('dbgValB1').textContent = sPerM.toFixed(1);
+  document.getElementById('dbgValB2').textContent = dPerM.toFixed(1);
+  document.getElementById('dbgValB3').textContent = tPerM.toFixed(1);
+
+  const totalEvents = sCnt + dCnt + tCnt;
+  const dblPct = totalEvents > 0 ? ((dCnt / totalEvents) * 100) : 0;
+  const trpPct = totalEvents > 0 ? ((tCnt / totalEvents) * 100) : 0;
+  document.getElementById('dbgBoxA2').classList.toggle('over-lim', dbgDblLim > 0 && dblPct > dbgDblLim);
+  document.getElementById('dbgBoxA3').classList.toggle('over-lim', dbgTrpLim > 0 && trpPct > dbgTrpLim);
+
+  document.getElementById('dbgValC1').textContent = Number(dbgDblMs).toFixed(1);
+  document.getElementById('dbgValC2').textContent = Number(dbgTrpMs).toFixed(1);
+  document.getElementById('dbgValC3').textContent = String(dbgDblLim);
+  document.getElementById('dbgValC4').textContent = String(dbgTrpLim);
+}
+
+function renderCalFullscreen() {
+  const overlay = document.getElementById('calFullscreen');
+  if (!overlay) return;
+
+  if (calUiStep === 0) {
+    overlay.style.display = 'none';
+    return;
+  }
+
+  overlay.style.display = 'flex';
+  const cancelBtn = document.getElementById('calFsCancelBtn');
+  const badgeEl = document.getElementById('calFsBadge');
+  const descEl = document.getElementById('calFsDesc');
+  const actEl = document.getElementById('calFsAction');
+  const liveEl = document.getElementById('calFsLive');
+
+  if (calUiStep === 1) {
+    overlay.className = 'cal-fullscreen step-wait';
+    cancelBtn.style.display = 'block';
+    badgeEl.textContent = tr('calFsBadge');
+    descEl.textContent = tr('calFsWaitDesc');
+    actEl.textContent = tr('calFsWaitAct');
+    liveEl.textContent = '';
+  } else if (calUiStep === 2) {
+    overlay.className = 'cal-fullscreen step-run';
+    cancelBtn.style.display = 'block';
+    badgeEl.textContent = tr('calFsBadge');
+    descEl.textContent = tr('calFsRunDesc');
+    actEl.textContent = tr('calFsRunAct');
+    const curSeeds = latestData ? Math.max(0, (latestData.s || 0) - calStartSeedsSnap) : 0;
+    const calPulses = (latestData && latestData.calPulses !== undefined) ? Number(latestData.calPulses) : null;
+    liveEl.textContent = (calPulses !== null)
+      ? tr('calFsLiveFmt', { s: curSeeds, q: calPulses }) + ' imp'
+      : tr('calFsLiveFmt', { s: curSeeds, q: (latestData && latestData.q !== undefined) ? latestData.q : 0 });
+  } else if (calUiStep === 3) {
+    const isErr = Boolean(calErrorMsg);
+    const isWarn = !isErr && Boolean(calWarnMsg);
+    overlay.className = 'cal-fullscreen ' + (isErr ? 'step-run' : (isWarn ? 'step-wait' : 'step-done'));
+    cancelBtn.style.display = 'none';
+    badgeEl.textContent = tr('calFsBadge');
+    descEl.textContent = isErr ? calErrorMsg : (isWarn ? calWarnMsg : tr('calFsDoneDesc'));
+    actEl.textContent = isErr ? tr('alarmDefault') : tr('calFsDoneTitle');
+    liveEl.textContent = '';
+  }
+}
+
+function startCalibrationFlow() {
+  if (calDoneTimer) {
+    clearTimeout(calDoneTimer);
+    calDoneTimer = null;
+  }
+  calErrorMsg = '';
+  calWarnMsg = '';
+  calTapLockUntil = Date.now() + 350;
+  freezeUntil['cal'] = Date.now() + FREEZE_MS;
+
+  const hwState = latestData ? (latestData.k || 0) : 0;
+  if (hwState === 0) {
+    lastCalDistSnap = latestData ? Number(latestData.f || 0) : Number(PARAM_CFG.inNorm ? 0 : 0);
+    lastCalNormSnap = latestData ? Number(latestData.n || 0) : Number(PARAM_CFG.inNorm.val || 0);
+    sendCmd('CAL');
+    calUiStep = 1;
+  } else if (hwState === 1) {
+    calUiStep = 1;
+  } else if (hwState === 2) {
+    calStartSeedsSnap = latestData ? (latestData.s || 0) : 0;
+    calUiStep = 2;
+  }
+  renderCalFullscreen();
+}
+
+function handleCalFullscreenTap() {
+  const now = Date.now();
+  if (now < calTapLockUntil) return;
+  calTapLockUntil = now + 450;
+
+  if (calUiStep === 1) {
+    calStartSeedsSnap = latestData ? (latestData.s || 0) : 0;
+    lastCalDistSnap = latestData ? Number(latestData.f || 0) : 0;
+    lastCalNormSnap = latestData ? Number(latestData.n || 0) : 0;
+    calErrorMsg = '';
+    calWarnMsg = '';
+    freezeUntil['cal'] = now + FREEZE_MS;
+    sendCmd('CAL');
+    if (!optState.mute) playWebBeep(1600, 120);
+    calUiStep = 2;
+    renderCalFullscreen();
+  } else if (calUiStep === 2) {
+    freezeUntil['cal'] = now + FREEZE_MS;
+    sendCmd('CAL');
+    if (!optState.mute) playWebBeep(2200, 220);
+    calUiStep = 3;
+    renderCalFullscreen();
+    calDoneTimer = setTimeout(() => {
+      calUiStep = 0;
+      calErrorMsg = '';
+      calWarnMsg = '';
+      calDoneTimer = null;
+      renderCalFullscreen();
+    }, 1800);
+  } else if (calUiStep === 3) {
+    if (calDoneTimer) {
+      clearTimeout(calDoneTimer);
+      calDoneTimer = null;
+    }
+    calUiStep = 0;
+    calErrorMsg = '';
+    calWarnMsg = '';
+    renderCalFullscreen();
+  }
+}
+
+function cancelCalibrationFlow(ev) {
+  if (ev) ev.stopPropagation();
+  if (calDoneTimer) {
+    clearTimeout(calDoneTimer);
+    calDoneTimer = null;
+  }
+  freezeUntil['cal'] = Date.now() + FREEZE_MS;
+  sendCmd('CAL_ABORT');
+  if (!optState.mute) playWebBeep(600, 120);
+  calUiStep = 0;
+  renderCalFullscreen();
+}
+
+function stepParam(id, delta) {
+  const cfg = PARAM_CFG[id];
+  if (!cfg) return;
+
+  const mult = Math.pow(10, cfg.decimals);
+  let nextVal = Math.round((cfg.val + delta) * mult) / mult;
+  if (nextVal < cfg.min) nextVal = cfg.min;
+  if (nextVal > cfg.max) nextVal = cfg.max;
+
+  cfg.val = nextVal;
+  const formatted = nextVal.toFixed(cfg.decimals);
+
+  freezeUntil[id] = Date.now() + FREEZE_MS;
+
+  const el = document.getElementById(id);
+  if (el) {
+    el.textContent = formatted;
+    el.classList.add('frozen');
+  }
+
+  if (id === 'inNorm') {
+    const topNorm = document.getElementById('vNorm');
+    if (topNorm) topNorm.textContent = formatted;
+  } else if (id === 'inTeeth') {
+    updateTeeth10mSub();
+  }
+
+  if (stepTimers[id]) clearTimeout(stepTimers[id]);
+  stepTimers[id] = setTimeout(() => {
+    delete stepTimers[id];
+    freezeUntil[id] = Date.now() + FREEZE_MS;
+    sendCmd(cfg.cmd + ':' + formatted);
+  }, 250);
+}
+
+function onSelectChange(id, cmdPrefix, val) {
+  freezeUntil[id] = Date.now() + FREEZE_MS;
+  sendCmd(cmdPrefix + ':' + val);
+}
+
+function updateTeeth10mSub() {
+  const sub = document.getElementById('teeth10mSub');
+  const cfg = PARAM_CFG['inTeeth'];
+  if (!sub || !cfg) return;
+  const t10 = Math.round(cfg.val * 10);
+  sub.textContent = tr('teeth10mFmt', { v: t10 });
+}
+
+function updateWheelImpSub() {
+  const inp = document.getElementById('inWheelConst');
+  const sub = document.getElementById('wheelImpSub');
+  if (!inp || !sub) return;
+  const v = parseFloat(String(inp.value).replace(',', '.'));
+  const imp = (v > 0.0001) ? (10.0 / v).toFixed(1) : '0';
+  sub.textContent = tr('wheelImpFmt', { v: imp });
+}
+
+function onWheelInput() {
+  freezeUntil['inWheelConst'] = Date.now() + 8000;
+  updateWheelImpSub();
+}
+
+function applyWheelConst() {
+  const inp = document.getElementById('inWheelConst');
+  if (!inp) return;
+  let v = parseFloat(String(inp.value).replace(',', '.'));
+  if (!isFinite(v) || v < 0.001) v = 0.001;
+  if (v > 5.0) v = 5.0;
+  const formatted = v.toFixed(6);
+  inp.value = formatted;
+  freezeUntil['inWheelConst'] = Date.now() + FREEZE_MS;
+  updateWheelImpSub();
+  sendCmd('DIST:' + formatted);
+}
+
+function syncParamFromArduino(id, rawVal) {
+  const cfg = PARAM_CFG[id];
+  const el = document.getElementById(id);
+  if (!cfg || !el) return;
+
+  const now = Date.now();
+  if (stepTimers[id] || (freezeUntil[id] && now < freezeUntil[id])) {
+    el.classList.add('frozen');
+    return;
+  }
+
+  el.classList.remove('frozen');
+  const num = Number(rawVal);
+  if (!isNaN(num)) {
+    cfg.val = num;
+    el.textContent = num.toFixed(cfg.decimals);
+    if (id === 'inTeeth') updateTeeth10mSub();
+  }
+}
+
+function openResetModal() {
+  document.getElementById('resetModal').style.display = 'flex';
+}
+
+function closeResetModal() {
+  document.getElementById('resetModal').style.display = 'none';
+}
+
+function executeReset() {
+  closeResetModal();
+  sendCmd('RESET');
+}
+
+function openRowModal(idx) {
+  selectedRow = idx;
+  updateDebugToolButtonState();
+  document.getElementById('rowModal').style.display = 'flex';
+  if (latestData) renderRowModal(latestData);
+}
+
+function closeRowModal() {
+  selectedRow = -1;
+  document.getElementById('rowModal').style.display = 'none';
+}
+
+function canTriggerToggle(key) {
+  const now = Date.now();
+  if (lastToggleTime[key] && now - lastToggleTime[key] < 250) return false;
+  lastToggleTime[key] = now;
+  return true;
+}
+
+function toggleMute() {
+  if (!canTriggerToggle('mute')) return;
+  optState.mute = !optState.mute;
+  freezeUntil['mute'] = Date.now() + FREEZE_MS;
+  setSoundIconState(optState.mute);
+  sendCmd('MUTE');
+}
+
+function toggleSpeedByp(idx) {
+  const key = 'bypSpd_' + idx;
+  if (!canTriggerToggle(key)) return;
+  optState.bypSpd[idx] = optState.bypSpd[idx] ? 0 : 1;
+  freezeUntil[key] = Date.now() + FREEZE_MS;
+  const btn = document.getElementById(idx === 0 ? 'bypBtnL' : 'bypBtnR');
+  if (btn) btn.className = 'byp-btn ' + (optState.bypSpd[idx] ? 'byp-on' : 'byp-off');
+  sendCmd(idx === 0 ? 'BYP_L' : 'BYP_R');
+}
+
+function toggleSelectedSeedByp() {
+  if (selectedRow < 0) return;
+  const idx = selectedRow;
+  const key = 'bypSeed_' + idx;
+  if (!canTriggerToggle(key)) return;
+  optState.bypSeed[idx] = !optState.bypSeed[idx];
+  freezeUntil[key] = Date.now() + FREEZE_MS;
+  if (latestData) renderRowModal(latestData);
+  sendCmd('BYP_S:' + idx);
+}
+
+function toggleSelectedFakeCount() {
+  if (selectedRow < 0) return;
+  const idx = selectedRow;
+  const key = 'fakeCount_' + idx;
+  if (!canTriggerToggle(key)) return;
+  optState.fakeCount[idx] = !optState.fakeCount[idx];
+  freezeUntil[key] = Date.now() + FREEZE_MS;
+  const fBtn = document.getElementById('mFakeCountBtn');
+  if (fBtn) {
+    fBtn.textContent = optState.fakeCount[idx] ? tr('mFakeOn', { n: idx + 1 }) : tr('mFakeOff', { n: idx + 1 });
+    fBtn.className = 'span-2 ' + (optState.fakeCount[idx] ? 'primary' : 'warn');
+  }
+  sendCmd('FAKE_S:' + idx);
+}
+
+function toggleSelectedGearByp() {
+  if (selectedRow < 0) return;
+  const idx = selectedRow;
+  const key = 'bypGear_' + idx;
+  if (!canTriggerToggle(key)) return;
+  optState.bypGear[idx] = !optState.bypGear[idx];
+  freezeUntil[key] = Date.now() + FREEZE_MS;
+  const gBtn = document.getElementById('mBypGearBtn');
+  if (gBtn) {
+    gBtn.textContent = optState.bypGear[idx] ? tr('mBypGearOn', { n: idx + 1 }) : tr('mBypGearOff', { n: idx + 1 });
+    gBtn.className = optState.bypGear[idx] ? 'success' : 'warn';
+  }
+  sendCmd('BYP_G:' + idx);
+  sendCmd('SAVE');
+}
+
+function renderRowModal(d) {
+  if (selectedRow < 0 || selectedRow > 7) return;
+  const idx = selectedRow;
+  const dict = I18N[currentLang] || I18N.uk;
+  const stNames = dict.stFull;
+  const gNames = dict.gFull;
+
+  const st = (d.r && d.r[idx]) || 0;
+  const gs = (d.g && d.g[idx]) || 0;
+  const rSeeds = (d.y && d.y[idx]) || 0;
+  const rDbls = (d.j && d.j[idx]) || 0;
+
+  document.getElementById('mTitle').textContent = tr('mTitle', { n: idx + 1 });
+  document.getElementById('mSeedSt').textContent = stNames[st] || '--';
+  document.getElementById('mGearSt').textContent = gNames[gs] || '--';
+  document.getElementById('mSeeds').textContent = tr('pcsUnit', { v: rSeeds });
+
+  const dblPct = rSeeds > 0 ? fmtStat((rDbls / rSeeds) * 100, 1) : '0';
+  document.getElementById('mDbls').textContent = tr('dblModalFmt', { d: rDbls, p: dblPct });
+
+  const rowArea = (d.a || 0) / 8.0;
+  const rowSha = rowArea > 0.0001 ? fmtStat((rSeeds / rowArea) / 1000.0, 1) : '0';
+  document.getElementById('mSha').textContent = tr('shaModalFmt', { v: rowSha });
+
+  const sharePct = (d.s || 0) > 0 ? fmtStat((rSeeds / d.s) * 100, 1) : '0';
+  document.getElementById('mShare').textContent = sharePct + '%';
+
+  const now = Date.now();
+  if (!freezeUntil['bypSeed_' + idx] || now >= freezeUntil['bypSeed_' + idx]) {
+    optState.bypSeed[idx] = (st !== 5);
+  }
+  const seedOn = optState.bypSeed[idx];
+  const sBtn = document.getElementById('mBypSeedBtn');
+  sBtn.textContent = seedOn ? tr('mBypSeedOn', { n: idx + 1 }) : tr('mBypSeedOff', { n: idx + 1 });
+  sBtn.className = seedOn ? 'success' : 'warn';
+
+  if (!freezeUntil['fakeCount_' + idx] || now >= freezeUntil['fakeCount_' + idx]) {
+    optState.fakeCount[idx] = Boolean(d.fk && d.fk[idx]);
+  }
+  const fakeOn = optState.fakeCount[idx];
+  const fBtn = document.getElementById('mFakeCountBtn');
+  if (fBtn) {
+    if (!seedOn) {
+      fBtn.style.display = 'block';
+      fBtn.textContent = fakeOn ? tr('mFakeOn', { n: idx + 1 }) : tr('mFakeOff', { n: idx + 1 });
+      fBtn.className = 'span-2 ' + (fakeOn ? 'primary' : 'warn');
+    } else {
+      fBtn.style.display = 'none';
+    }
+  }
+
+  if (!freezeUntil['bypGear_' + idx] || now >= freezeUntil['bypGear_' + idx]) {
+    optState.bypGear[idx] = (gs !== 4);
+  }
+  const gearOn = optState.bypGear[idx];
+  const gBtn = document.getElementById('mBypGearBtn');
+  gBtn.textContent = gearOn ? tr('mBypGearOn', { n: idx + 1 }) : tr('mBypGearOff', { n: idx + 1 });
+  gBtn.className = gearOn ? 'success' : 'warn';
+}
+
+function playToneAt(ctx, freq, startOffset, durSec, vol) {
+  const t0 = ctx.currentTime + startOffset;
+  const t1 = t0 + durSec;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(freq, t0);
+
+  gain.gain.setValueAtTime(0.001, t0);
+  gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+  gain.gain.setValueAtTime(vol, Math.max(t0 + 0.015, t1 - 0.02));
+  gain.gain.exponentialRampToValueAtTime(0.001, t1);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t1 + 0.01);
+  osc.onended = () => {
+    try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+  };
+}
+
+function playWebBeep(freq, durMs, alarmLevel) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const run = () => {
+      const dur = Math.max(0.08, (durMs || 180) / 1000);
+      if (alarmLevel === 3) {
+        playToneAt(audioCtx, 2100, 0.00, 0.11, 0.50);
+        playToneAt(audioCtx, 2400, 0.14, 0.11, 0.52);
+        playToneAt(audioCtx, 2700, 0.28, 0.15, 0.55);
+      } else if (alarmLevel === 2) {
+        playToneAt(audioCtx, 1850, 0.00, 0.13, 0.45);
+        playToneAt(audioCtx, 2150, 0.17, 0.16, 0.48);
+      } else if (alarmLevel === 1) {
+        playToneAt(audioCtx, 1500, 0.00, 0.16, 0.40);
+      } else {
+        playToneAt(audioCtx, freq, 0.00, dur, 0.40);
+      }
+    };
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().then(run).catch(() => {});
+    } else {
+      run();
+    }
+  } catch (e) {}
+}
+
+function testBeep() {
+  playWebBeep(1800, 180);
+}
+
+function fmtDist(m) {
+  if (m < 1000) return fmtStat(m, 1);
+  let whole = Math.floor(m);
+  let frac = Math.round((m - whole) * 10);
+  if (frac === 10) { whole++; frac = 0; }
+  let th = Math.floor(whole / 1000);
+  let rem = String(whole % 1000).padStart(3, '0');
+  return th + ' ' + rem + '.' + frac;
+}
+
+function setSoundIconState(isMuted) {
+  const mBtn = document.getElementById('muteBtn');
+  const iconOn = document.getElementById('iconSoundOn');
+  const iconOff = document.getElementById('iconSoundOff');
+  const label = isMuted ? tr('soundMute') : tr('soundOn');
+  mBtn.classList.toggle('muted', isMuted);
+  mBtn.setAttribute('aria-label', label);
+  mBtn.setAttribute('title', label);
+  if (iconOn) iconOn.style.display = isMuted ? 'none' : 'block';
+  if (iconOff) iconOff.style.display = isMuted ? 'block' : 'none';
+}
+
+let badPayloadStreak = 0;
+const BAD_PAYLOAD_LIMIT = 4;
+
+function handleIncomingNativePayload(txt) {
+  const parsed = extractBalancedJsonFromText(String(txt || ''));
+  if (parsed) {
+    badPayloadStreak = 0;
+    updateUI(parsed);
+    return;
+  }
+  badPayloadStreak++;
+  if (badPayloadStreak >= BAD_PAYLOAD_LIMIT) {
+    updateUI({ offline: 1 });
+  }
+}
+
+function extractBalancedJsonFromText(text) {
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === '{') {
+      let depth = 0;
+      let inString = false;
+      let escaped = false;
+      for (let j = i; j < text.length; j++) {
+        const ch = text[j];
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\' && inString) {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = !inString;
+        } else if (!inString) {
+          if (ch === '{') depth++;
+          else if (ch === '}') {
+            depth--;
+            if (depth === 0) {
+              const candidate = text.slice(i, j + 1);
+              try {
+                const parsed = JSON.parse(candidate);
+                if (parsed && (parsed.v !== undefined || parsed.stm32 !== undefined || parsed.offline !== undefined)) {
+                  return parsed;
+                }
+              } catch (e) {}
+              break;
+            }
+          }
+        }
+      }
+    }
+    i++;
+  }
+  return null;
+}
+
+function updateUI(d) {
+  const conn = document.getElementById('connBadge');
+  if (!d || d.offline) {
+    conn.textContent = (d && d.btOff) ? tr('connBtDisabled') : getConnOfflineText();
+    conn.className = 'badge off';
+    setSavedFlagActive(false);
+    const bleSigOff = document.getElementById('bleSigBadge');
+    if (bleSigOff) bleSigOff.style.display = 'none';
+    return;
+  }
+
+  const hasPackedFl = (d.fl !== undefined && d.fl !== null);
+  const fl = Number(d.fl) || 0;
+  const fk = hasPackedFl
+    ? Array.from({ length: 8 }, (_, i) => (fl >> i) & 1)
+    : (Array.isArray(d.fk) ? d.fk : []);
+  const spdL = hasPackedFl ? ((fl >> 8) & 1) : ((d.x && d.x[0]) ? 1 : 0);
+  const spdR = hasPackedFl ? ((fl >> 9) & 1) : ((d.x && d.x[1]) ? 1 : 0);
+  const isMuted = hasPackedFl ? ((fl >> 10) & 1) : (d.u ? 1 : 0);
+  const saved = hasPackedFl ? ((fl >> 11) & 1) : (d.z ? 1 : 0);
+  const linkMode = hasPackedFl ? ((fl >> 12) & 1) : (d.i !== undefined ? Number(d.i) : 0);
+  const stm32Direct = hasPackedFl ? ((fl >> 13) & 1) : (d.stm32 === 1 ? 1 : 0);
+  const dbgActive = hasPackedFl ? ((fl >> 14) & 1) : (d.dbg === 1 ? 1 : 0);
+
+  const r = Array.isArray(d.r)
+    ? d.r
+    : Array.from({ length: 8 }, (_, i) => ((Number(d.r) || 0) >> (i * 3)) & 0x07);
+  const g = Array.isArray(d.g)
+    ? d.g
+    : Array.from({ length: 8 }, (_, i) => ((Number(d.g) || 0) >> (i * 3)) & 0x07);
+
+  const normData = Object.assign({}, d, {
+    r: r,
+    g: g,
+    fk: fk,
+    x: [spdL, spdR],
+    u: isMuted,
+    z: saved,
+    i: linkMode,
+    stm32: stm32Direct,
+    dbg: dbgActive
+  });
+
+  latestData = normData;
+  applyDirectModeVisibility(normData.stm32 === 1);
+  updateDebugToolButtonState();
+
+  conn.textContent = getConnOnlineText();
+  conn.className = 'badge on';
+  const bleSigEl = document.getElementById('bleSigBadge');
+  if (bleSigEl) {
+    if (d.rssi !== undefined && connMode === 'bt') {
+      const rssi = Number(d.rssi);
+      const lvl = rssi >= -60 ? 4 : (rssi >= -72 ? 3 : (rssi >= -84 ? 2 : 1));
+      bleSigEl.className = 'badge ble-sig lvl-' + lvl;
+      bleSigEl.style.display = 'inline-flex';
+      const valEl = document.getElementById('bleSigVal');
+      if (valEl) valEl.textContent = rssi + ' dBm';
+    } else {
+      bleSigEl.style.display = 'none';
+    }
+  }
+
+  const now = Date.now();
+
+  if (normData.dbg === 0 && freezeUntil['dbg']) {
+    delete freezeUntil['dbg'];
+  }
+
+  if (normData.dbg === 1 && (!freezeUntil['dbg'] || now >= freezeUntil['dbg'])) {
+    setSavedFlagActive(false);
+    if (d.dr !== undefined) dbgTargetRow = Number(d.dr);
+
+    const incomingMode = (d.dcm !== undefined) ? Number(d.dcm) : dbgCalMode;
+    const incomingRun = (d.dcs !== undefined) ? Number(d.dcs) : dbgCalRunState;
+
+    if (!freezeUntil['dbgCal'] || now >= freezeUntil['dbgCal']) {
+      // Ігноруємо проміжні/запізнілі пакети зі скиданням статусу калібрування на 0,
+      // якщо локально вже йде замір (1) або завершено (2), щоб блоки А/В/С не миготіли.
+      if (dbgCalRunState === 1 && incomingRun === 0) {
+        // Тримаємо активний проїзд до підтвердження або натискання СТОП
+      } else if (dbgCalCompleted && dbgCalRunState === 2 && (incomingRun === 0 || incomingMode === 0)) {
+        // Тримаємо розблоковані блоки А/В/С після завершення калібрування
+      } else {
+        dbgCalMode = incomingMode;
+        dbgCalRunState = incomingRun;
+        if (incomingRun === 2 && incomingMode > 0) dbgCalCompleted = true;
+      }
+    } else {
+      // Під час вікна заморозки приймаємо лише логічний перехід 1 -> 2 після СТОП
+      if (dbgCalRunState === 1 && incomingRun === 2 && incomingMode > 0) {
+        delete freezeUntil['dbgCal'];
+        dbgCalMode = incomingMode;
+        dbgCalRunState = 2;
+        dbgCalCompleted = true;
+      }
+    }
+
+    if (d.ddms !== undefined && (!freezeUntil['dbgDblMs'] || now >= freezeUntil['dbgDblMs'])) {
+      dbgDblMs = Math.max(0.1, Number(d.ddms));
+    }
+    if (d.dtms !== undefined && (!freezeUntil['dbgTrpMs'] || now >= freezeUntil['dbgTrpMs'])) {
+      dbgTrpMs = Math.max(0.1, Number(d.dtms));
+    }
+    if (d.ddl !== undefined && (!freezeUntil['dbgDblLim'] || now >= freezeUntil['dbgDblLim'])) {
+      dbgDblLim = Number(d.ddl);
+    }
+    if (d.dtl !== undefined && (!freezeUntil['dbgTrpLim'] || now >= freezeUntil['dbgTrpLim'])) {
+      dbgTrpLim = Number(d.dtl);
+    }
+    if (!dbgMenuOpen) {
+      dbgMenuOpen = true;
+      helpContext = 'debug';
+      document.getElementById('dbgMenuScreen').style.display = 'block';
+    }
+    renderDebugMenu(normData);
+    return;
+  }
+
+  setSavedFlagActive(normData.z === 1);
+
+  const slv = document.getElementById('slvBadge');
+  if (!isStm32DirectMode) {
+    if (normData.i === 0) { slv.textContent = tr('slvOff'); slv.className = 'badge'; }
+    else if (d.o === 1) { slv.textContent = tr('slvOn', { q: d.q }); slv.className = 'badge on'; }
+    else { slv.textContent = tr('slvErr'); slv.className = 'badge off'; }
+  }
+
+  if (!freezeUntil['mute'] || now >= freezeUntil['mute']) {
+    optState.mute = Boolean(normData.u);
+  }
+  setSoundIconState(optState.mute);
+
+  if (!freezeUntil['cal'] || now >= freezeUntil['cal']) {
+    if (d.k === 1 && calUiStep !== 1) {
+      calUiStep = 1;
+      renderCalFullscreen();
+    } else if (d.k === 2 && calUiStep !== 2) {
+      calStartSeedsSnap = normData.s || 0;
+      calUiStep = 2;
+      renderCalFullscreen();
+    } else if (d.k === 0 && (calUiStep === 1 || calUiStep === 2)) {
+      if (calUiStep === 2) {
+        const calRes = (typeof d.calRes === 'number') ? d.calRes : 0;
+        const distChanged = Math.abs(Number(d.f || 0) - lastCalDistSnap) > 0.000001;
+        const normChanged = Math.abs(Number(d.n || 0) - lastCalNormSnap) > 0.01;
+        if (calRes === 1 || (!distChanged && calRes !== 0)) {
+          calErrorMsg = '0 wheel pulses';
+          calWarnMsg = '';
+        } else if (calRes === 2 || (!normChanged && calRes !== 0)) {
+          calErrorMsg = '';
+          calWarnMsg = '0 seeds (norm kept)';
+        } else {
+          calErrorMsg = '';
+          calWarnMsg = '';
+        }
+        calUiStep = 3;
+        renderCalFullscreen();
+        if (calDoneTimer) clearTimeout(calDoneTimer);
+        calDoneTimer = setTimeout(() => {
+          calUiStep = 0;
+          calErrorMsg = '';
+          calWarnMsg = '';
+          calDoneTimer = null;
+          renderCalFullscreen();
+        }, 1800);
+      } else {
+        calUiStep = 0;
+        renderCalFullscreen();
+      }
+    }
+  }
+  if (calUiStep === 2) {
+    renderCalFullscreen();
+  }
+
+  const cBtn = document.getElementById('calBtn');
+  if (d.k === 0) { cBtn.textContent = tr('cal0'); cBtn.className = 'primary'; }
+  else if (d.k === 1) { cBtn.textContent = tr('cal1'); cBtn.className = 'warn'; }
+  else { cBtn.textContent = tr('cal2'); cBtn.className = 'danger'; }
+
+  document.getElementById('vSpd').textContent = fmtStat(d.v || 0, 1);
+  document.getElementById('vArea').textContent = fmtStat(d.a || 0, 3) + ' ' + tr('areaUnit');
+  document.getElementById('vDist').textContent = tr('distFmt', { v: fmtDist(d.d || 0) });
+  document.getElementById('vSeeds').textContent = d.s || 0;
+  document.getElementById('vSha').textContent = tr('shaFmt', { v: fmtStat(d.h || 0, 1) });
+  if (!stepTimers['inNorm'] && (!freezeUntil['inNorm'] || now >= freezeUntil['inNorm'])) {
+    document.getElementById('vNorm').textContent = Number(d.n || 5.0).toFixed(1);
+  }
+  document.getElementById('vDbl').textContent = tr('dblFmt', { b: d.b || 0, t: d.t || 0 });
+
+  const dict = I18N[currentLang] || I18N.uk;
+  const almBox = document.getElementById('alarmBanner');
+  const almTexts = dict.alarms;
+  if (d.e > 0) {
+    almBox.style.display = 'block';
+    let detailMsg = almTexts[d.e] || tr('alarmDefault');
+    const wf = (d.wf !== undefined) ? d.wf : d.E;
+    if ((d.e === 1 || d.e === 5) && Array.isArray(normData.g)) {
+      const stopList = [], slipList = [];
+      for (let i = 0; i < 8; i++) {
+        if (normData.g[i] === 2) stopList.push(i + 1);
+        else if (normData.g[i] === 3) slipList.push(i + 1);
+      }
+      if (stopList.length) detailMsg = tr('almGearStop', { rows: stopList.join(', ') });
+      else if (slipList.length) detailMsg = tr('almGearSlip', { rows: slipList.join(', ') });
+      else if (d.fr > 0) detailMsg = tr(d.e === 1 ? 'almGearStop' : 'almGearSlip', { rows: d.fr });
+    } else if (d.e === 2 && Array.isArray(normData.r)) {
+      const clogList = [];
+      for (let i = 0; i < 8; i++) {
+        if (normData.r[i] === 3) clogList.push(i + 1);
+      }
+      if (clogList.length) detailMsg = tr('almClogRows', { rows: clogList.join(', ') });
+      else if (d.fr > 0) detailMsg = tr('almClogRows', { rows: d.fr });
+    } else if (d.e === 8 && Array.isArray(normData.r)) {
+      const overList = [];
+      for (let i = 0; i < 8; i++) {
+        if (normData.r[i] === 4) overList.push(i + 1);
+      }
+      if (overList.length) detailMsg = tr('almOverseedRows', { rows: overList.join(', ') });
+      else if (d.fr > 0) detailMsg = tr('almOverseedRows', { rows: d.fr });
+    } else if (d.e === 3 || d.e === 6 || d.e === 7) {
+      if (d.e === 6 || wf === 1) detailMsg = tr('almWheelL');
+      else if (d.e === 7 || wf === 2) detailMsg = tr('almWheelR');
+      else detailMsg = tr('almWheelSlip');
+    }
+    almBox.textContent = detailMsg;
+    if (!optState.mute && Date.now() - lastAlarmBeep >= 850) {
+      lastAlarmBeep = Date.now();
+      let alarmLvl = 1;
+      if (d.e === 1 || d.e === 2 || d.e === 9) {
+        alarmLvl = 3;
+      } else if (d.e === 3 || d.e === 5 || d.e === 6 || d.e === 7) {
+        alarmLvl = 2;
+      }
+      playWebBeep(1800, 200, alarmLvl);
+    }
+  } else {
+    almBox.style.display = 'none';
+  }
+
+  const stNames = dict.stShort;
+  const stClasses = ['st-stop', 'st-ok', 'st-stop', 'st-err', 'st-warn', 'st-off'];
+  for (let i = 0; i < 8; i++) {
+    const st = normData.r[i] || 0;
+    const card = seedCards[i];
+    const nextClass = 'row-box clickable ' + stClasses[st];
+    if (card.box.className !== nextClass) card.box.className = nextClass;
+    const nextStText = stNames[st];
+    if (card.stEl.textContent !== nextStText) card.stEl.textContent = nextStText;
+    const nextCntText = tr('cntFmt', { y: (d.y && d.y[i]) || 0, j: (d.j && d.j[i]) || 0 });
+    if (card.cntEl.textContent !== nextCntText) card.cntEl.textContent = nextCntText;
+  }
+
+  const gNames = dict.gShort;
+  const gClasses = ['st-off', 'st-ok', 'st-err', 'st-warn', 'st-off'];
+  for (let i = 0; i < 8; i++) {
+    const gs = normData.g[i] || 0;
+    const card = gearCards[i];
+    const nextClass = 'row-box clickable ' + gClasses[gs];
+    if (card.box.className !== nextClass) card.box.className = nextClass;
+    const nextStText = gNames[gs];
+    if (card.stEl.textContent !== nextStText) card.stEl.textContent = nextStText;
+  }
+
+  const cropEl = document.getElementById('inCrop');
+  if (document.activeElement !== cropEl && (!freezeUntil['inCrop'] || now >= freezeUntil['inCrop'])) {
+    cropEl.value = d.c;
+  }
+
+  if (!freezeUntil['inLink'] || now >= freezeUntil['inLink']) {
+    updateLinkButtons(normData.i);
+  }
+
+  syncParamFromArduino('inNorm', d.n);
+  syncParamFromArduino('inWidth', d.w);
+  syncParamFromArduino('inDbl', d.m);
+  syncParamFromArduino('inLim', d.l);
+  if (d.q !== undefined) syncParamFromArduino('inTeeth', d.q);
+  syncParamFromArduino('inSlip', d.p);
+
+  const wheelEl = document.getElementById('inWheelConst');
+  if (wheelEl && d.f !== undefined && document.activeElement !== wheelEl && (!freezeUntil['inWheelConst'] || now >= freezeUntil['inWheelConst'])) {
+    wheelEl.value = Number(d.f).toFixed(6);
+    updateWheelImpSub();
+  }
+
+  if (!freezeUntil['bypSpd_0'] || now >= freezeUntil['bypSpd_0']) {
+    optState.bypSpd[0] = normData.x[0] ? 1 : 0;
+  }
+  if (!freezeUntil['bypSpd_1'] || now >= freezeUntil['bypSpd_1']) {
+    optState.bypSpd[1] = normData.x[1] ? 1 : 0;
+  }
+  const bypL = document.getElementById('bypBtnL');
+  const bypR = document.getElementById('bypBtnR');
+  bypL.className = 'byp-btn ' + (optState.bypSpd[0] ? 'byp-on' : 'byp-off');
+  bypR.className = 'byp-btn ' + (optState.bypSpd[1] ? 'byp-on' : 'byp-off');
+
+  if (selectedRow >= 0) {
+    renderRowModal(normData);
+  }
+}
+
+initCards();
+applyTheme(currentTheme);
+updateEnvironmentUI();
+window.initAndroidBridgeConfig();
+updateConnRowsVisibility();
+applyStaticTranslations();
+
+window.onNativeData = handleIncomingNativePayload;
+window.onAndroidTelemetry = handleIncomingNativePayload;
+
+setInterval(() => {
+  updateEnvironmentUI();
+  if (envMode === 'apk' && window.AndroidBridge && typeof window.AndroidBridge.pollTelemetry === 'function') {
+    try {
+      window.AndroidBridge.pollTelemetry();
+    } catch (e) {
+      updateUI({ offline: 1 });
+    }
+    return;
+  }
+  if (envMode !== 'router' && connMode !== 'wifi') return;
+  fetch(getApiBase() + '/data.cgi?t=' + Date.now())
+    .then(r => r.text())
+    .then(txt => {
+      const parsed = extractBalancedJsonFromText(txt);
+      if (!parsed) throw new Error('no valid json');
+      updateUI(parsed);
+    })
+    .catch(() => updateUI({ offline: 1 }));
+}, 300);
+</script>
+</body>
+</html>
