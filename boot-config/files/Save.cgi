@@ -24,29 +24,39 @@ for pair in $POST_DATA; do
     IFS=$OLD_IFS
     key="${pair%%=*}"
     val_raw="${pair#*=}"
-    
-    # Декодуємо значення
     value=$(unescape "$val_raw")
 
-    if [ "$key" = "overlays" ]; then
+    if [ "$key" = "Save" ]; then
+        boot-config save >/dev/null 2>&1
+
+    elif [ "$key" = "usb_otg_mode" ]; then
         overlays="overlays"
         name="$value"
         overl_ok=1
+        boot-config "$overlays" "$value" >/dev/null 2>&1
+
+    elif [ "$key" = "overlays" ]; then
+        overlays="overlays"
+        name="$value"
+        overl_ok=1
+        boot-config overlays "$name" >/dev/null 2>&1
+        boot-config save >/dev/null 2>&1
+
     else
-        # Важливо: awk приймав сирий ключ $1, тому передаємо оригінальний key
         driv="$key"
         stats="$value"
-        # Виконуємо системну команду у фоні/тиші як було в awk (&> /dev/null замінено на сумісний >/dev/null 2>&1)
         boot-config "$driv" "$stats" >/dev/null 2>&1
     fi
+
     IFS='&'
 done
 IFS=$OLD_IFS
 
-# Блок END
+# END
 if [ "$overl_ok" = "1" ]; then
-    echo "<b>$overlays -- $name</b><br>"
+    echo "<b>$overlays -- $name</b><br><b>save okay</b><br>"
     /www/cgi-bin/modules/boot-config/index.html "$overlays" "$name"
 else
     /www/cgi-bin/modules/boot-config/index.html "save_okay"
 fi
+

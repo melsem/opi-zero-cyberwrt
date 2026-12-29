@@ -129,6 +129,10 @@ spin0='spi0\|spi0-pins'
 spin1='spi1\|spi1-pins'
 spdifn='spdif\|spdif-tx-pin'
 irn='ir\|r-ir-rx-pin'
+UIMAGE="/boot/uImage"
+BOOT_SCR="/boot/boot.scr"
+BOOT_DTB="/boot/dtb"
+UIMAGE_BACK="$UIMAGE.orig"
 #***************************************************************
 
 stachec () {
@@ -220,7 +224,7 @@ elif [ "$boardname" == "orangepi-one" ]; then
  spi1_hide='hide'
  sdio='sdio_wifi'
 elif [[ "$boardname" == "orangepi-zero" || "$boardname" == "orangepi-zero-lts" ]]; then
-mod=$(cat $dts | sed -n '/'sdio_wifi@1'/,/\};/p' | sed -n 's/.*compatible.*\"\(.*\)\".*/\1/p')
+mod=$(cat $dts | sed -n -E '/(sdio_wifi|wifi)@1/,/\};/p' | sed -n 's/.*compatible.*\"\(.*\)\".*/\1/p')
  powerwifi='Turn on/off the power of the xr819 radio module.'
  pownamwifi="Wifi: $mod"
  textpownam='vcc-wifi:'
@@ -240,48 +244,17 @@ else
  sdio='mmc1'
 fi
 
-if [[ "$1" == "overlays" || "$1" == "save_okay" ]]; then
-echo "<table align="center" border=0 width=><tr><td>"
-if [ "$1" == "overlays" ]; then
-echo "
-The <b>$2</b> overlay has been added to the boot configuration file.
-</br>And it will be converted to <b>DTB</b> in <b><span id="time"></span></b> seconds.
-<script type="text/javascript">var i = 5;"
-elif [ "$1" == "save_okay" ]; then
-echo "<b><span hidden id="time"></span></b>
-<script type="text/javascript">var i = 0;"
-fi
-echo " function time(){ document.getElementById(\"time\").innerHTML = i; i--; if (i < 0) location.href = "
-if [ "$btc" != "55" ]; then
-echo "\"/boot/index.html\"; }"
-else
-echo "\"/cgi-bin/modules/boot-config/luci.htm\"; }"
-fi
-echo " time(); setInterval(time, 1000);"
-echo " </script>
-</td></tr></table>"
-if [ "$1" == "overlays" ]; then boot-config overlays $2 &> /dev/null; fi
-fi
-
 if [ "$1" == "1" ]; then
 echo "<table align="center" border=0 width=><tr><td>
 The device reboots.  And will be available in <b><span id="time"></span></b> seconds.
-<script type="text/javascript">var i = 30; function time(){ document.getElementById(\"time\").innerHTML = i; i--; if (i < 0) location.href = \"/boot/index.html\"; }
+<script type="text/javascript">var i = 40; function time(){ document.getElementById(\"time\").innerHTML = i; i--; if (i < 0) location.href = \"/boot/index.html\"; }
 time(); setInterval(time, 1000); </script>
 </td></tr></table>"
 reboot
 fi
 
-mtd=$(sed -n 's/:\(.*\)\"dtb\"//p' /proc/mtd)
-cat $dts &> /dev/null
-if [ $? = 1 ]; then
-df -h | grep overlayfs &> /dev/null
-if [ $? != 1 ]; then
-dtc -I dtb -O dts -o $dts /dev/$mtd
-else
-dtc -I dtb -O dts -o $dts /boot/dtb
-fi
-sleep 1
+if [ ! -f "$dts" ]; then
+    boot-config dtb-dts >/dev/null 2>&1
 fi
 
 cat $dts &> /dev/null
@@ -303,14 +276,20 @@ echo "</td></tr></table>"
 nomount='disabled'
 fi
 
-df -h | grep overlayfs &> /dev/null
-if [ $? != 1 ]; then
-dtc='dtsspi'
-dtb='dtbspi'
-else
-dtc='dtsmmc'
-dtb='dtbmmc'
-fi
+    if df -h | grep -q "overlayfs"; then
+	dtc='dtsspi'
+	dtb='dtbspi'
+	dti='dtbspi'
+    elif [ -f "$BOOT_SCR" ] && [ -f "$BOOT_DTB" ] && [ -f "$UIMAGE" ]; then
+	dtc='dtsmmc'
+	dtb='dtbmmc'
+	dti='dtbmmc'
+    elif [ -f "$BOOT_SCR" ] && [ -f "$UIMAGE" ]; then
+	dtc='repack'
+	dtb='Fit-uImage'
+	dti='pack'
+    fi
+
 echo "<table align="center" border=0 width=>
 <form method="POST" action="conv.cgi"><tr>
 <td>
@@ -319,17 +298,18 @@ echo "<table align="center" border=0 width=>
 <button class="button" $nomount type=submit name="conv" value="$dtc" title="Device_tree_compile_for_flat_device_trees.">"Convert $dtb to dts-file."</button></a>
 </td>
 <td>"
-df -h | grep overlayfs &> /dev/null
-if [ $? = 1 ]; then
-cat $backup &> /dev/null
-if [ $? = 1 ]; then
-echo "<a href=/cgi-bin/modules/boot-config/conv.cgi>
-<button class="button" $nomount type=submit name="backup" value="backdtb">"Create a backup of u-boot \(dtb-file\)."</button></a>"
-else
-echo "<a href=/cgi-bin/modules/boot-config/conv.cgi>
-<button class="button" $nomount type=submit name="resback" value="resdtb">"Restore u-boot \(dtb-file\) from backup."</button></a>"
-fi
-fi
+	if df -h | grep -q "overlayfs"; then
+	    echo "<button class="button" $nomount type=submit>"SPI-Flash..! Nou backup!"</button></a>"
+	elif [ -f "$backup" ] && [ -f "$BOOT_SCR" ] && [ -f "$BOOT_DTB" ] && [ -f "$UIMAGE" ]; then
+	    echo "<a href=/cgi-bin/modules/boot-config/conv.cgi>
+	    <button class="button" $nomount type=submit name="resback" value="resdtb">"Restore u-boot \(dtb-file\) from backup."</button></a>"
+	elif [ -f "$BOOT_SCR" ] && [ -f "$BOOT_DTB" ] && [ -f "$UIMAGE" ]; then
+	    echo "<a href=/cgi-bin/modules/boot-config/conv.cgi>
+	    <button class="button" $nomount type=submit name="backup" value="backdtb">"Create a backup of u-boot \(dtb-file\)."</button></a>"
+	elif [ -f "$BOOT_SCR" ] && [ -f "$UIMAGE_BACK" ] && [ -f "$UIMAGE" ]; then
+	    echo "<a href=/cgi-bin/modules/boot-config/conv.cgi>
+	    <button class="button" $nomount type=submit name="restore" value="resimag">"Restore u-boot \(uImage\) from a backup."</button></a>"
+	fi
 echo "</td>
 </tr></form></table>"
 
@@ -394,11 +374,11 @@ echo "<tr><td align="center"><table class="b2" border="1" cols="4" bgcolor="#fff
 echo "<tr>"
 
 if [[ "$sdio" == "sdio_wifi" ]]; then
- mod=$(cat $dts | sed -n '/'sdio_wifi@1'/,/\};/p' | sed -n 's/.*compatible.*\"\(.*\)\".*/\1/p')
+ mod=$(cat $dts | sed -n -E '/(sdio_wifi|wifi)@1/,/\};/p' | sed -n 's/.*compatible.*\"\(.*\)\".*/\1/p')
  mix=$(cat $dts | sed -n '/'wifi-wake'/,/\};/p' | sed -n 's/.*pins.*\"\(.*\)\".*/\1/p')
  ehci=$(cat $dts | sed -n '/'r-wifi-rst'/,/\};/p' | sed -n 's/.*pins.*\"\(.*\)\".*/\1/p')
  ohci=$(cat $dts | sed -n '/'wifi_pwrseq'/,/\};/p' | sed -n 's/.*pinctrl-names.*\"\(.*\)\".*/\1/p')
-# if [[ "$mod" == "st,cw1200" && "$mix" == "PG10" && "$ehci" == "PL7" && "$ohci" == "default" ]]; then
+
 if [ "$mix" = "PG10" ] && [ "$ehci" = "PL7" ] && [ "$ohci" = "default" ] && { [ "$mod" = "st,cw1200" ] || [ "$mod" = "xradio,xr819" ]; }; then
   mod=$(cat $dts | sed -n '/'$wifi'/,/\};/p' | sed -n 's/.*status.*\"\(.*\)\".*/\1/p')
   stachec
@@ -579,37 +559,45 @@ echo "<tr><td>"
 mod=$(cat $dts | sed -n '/'$otg_reg'/,/\};/p' | sed -n 's/.*status.*\"\(.*\)\".*/\1/p')
 stachec
 mod_tipe=$(cat $dts | sed -n '/'$otg_reg'/,/\};/p' | sed -n 's/.*dr_mode.*\"\(.*\)\".*/\1/p')
-if [ "$mod_tipe" == "otg" ]; then
-checked_o=hidden
-otg=""
+
+checked_otg=""
+checked_host=""
+checked_per=""
+disp_mode="peripheral"
+
+if [ "$mod" = "disabled" ] || [ -z "$mod" ]; then
+    checked_per="checked"
+    disp_mode="peripheral"
 else
-checked_o=""
-otg="otg"
+    case "$mod_tipe" in
+        otg)
+            checked_otg="checked"
+            disp_mode="otg"
+            ;;
+        host)
+            checked_host="checked"
+            disp_mode="host"
+            ;;
+        peripheral)
+            checked_per="checked"
+            disp_mode="peripheral"
+            ;;
+    esac
 fi
-if [ "$mod_tipe" == "host" ]; then
-checked_h=hidden
-host=""
-else
-checked_h=""
-host="host"
-fi
-if [ "$mod_tipe" == "peripheral" ]; then
-checked_p=hidden
-per=""
-else
-checked_p=""
-per="per"
-fi
+
 echo "
-<input type="radio" name="$mod_tipe" value="disabled" $sost2 $checked1>off
-<input type="radio" name="otg" value="okay" okay $checked_o title="Enable_otg-driver_for_usb">"$otg"
-<input type="radio" name="host" value="okay" okay $checked_h title="Enable_host-driver_for_usb">"$host"
-<input type="radio" name="peripheral" value="okay" okay $checked_p title="Enable_peripheral-driver_for_usb.">"$per"
+<input type=\"radio\" name=\"usb_otg_mode\" value=\"otg\" $checked_otg title=\"Enable otg-driver for usb\">otg
+<input type=\"radio\" name=\"usb_otg_mode\" value=\"host\" $checked_host title=\"Enable host-driver for usb\">host
+<input type=\"radio\" name=\"usb_otg_mode\" value=\"peripheral\" $checked_per title=\"Enable peripheral-driver for usb\">peripheral
 </td>
-<td align="center" bgcolor="$bgcolor">"$mod_tipe: "</td><td bgcolor="$bgcolor"><b>"$sost2"</b></td><td>---</td></tr>"
+<td align=\"center\" bgcolor=\"$bgcolor\">$disp_mode: </td><td bgcolor=\"$bgcolor\"><b>$sost2</b></td><td>---</td></tr>"
 #************************usb0**********************************
 
 
+usb0_lock=""
+if [ "$mod" = "okay" ] && [ "$mod_tipe" = "peripheral" ]; then
+    usb0_lock="disabled"
+fi
 
 echo "
 <tr><td>"
@@ -617,10 +605,10 @@ ehci=$(cat $dts | sed -n '/'$ehci0'/,/\};/p' | sed -n 's/.*status.*\"\(.*\)\".*/
 ohci=$(cat $dts | sed -n '/'$ohci0'/,/\};/p' | sed -n 's/.*status.*\"\(.*\)\".*/\1/p')
 stausb
 echo "
-<input type="radio" name="usb0" value="disabled" $sostusb2 $checusb1>OFF
-<input type="radio" name="usb0" value="okay" $sostusb1 $checusb>ON
+<input type=\"radio\" name=\"usb0\" value=\"disabled\" $sostusb2 $checusb1>OFF
+<input type=\"radio\" name=\"usb0\" value=\"okay\" $sostusb1 $checusb $usb0_lock title=\"Disabled while g_ether (peripheral) is active\">ON
 </td>
-<td align="center" bgcolor="$usbcolor">"usb0: "</td><td bgcolor="$usbcolor"><b>"$sostusb2"</b></td><td>---</td></tr>"
+<td align=\"center\" bgcolor=\"$usbcolor\">usb0: </td><td bgcolor=\"$usbcolor\"><b>$sostusb2</b></td><td>---</td></tr>"
 #*************************usb1*********************************
 
 
@@ -686,8 +674,8 @@ echo "<tr><td align="center"><table class="b2" border="1" bgcolor="#ffffff" cell
 
 #*************   Analog-audio-codec  **********************
 echo "<tr>"
-mix=$(cat $dts | sed -n '/'$audcodec'/,/\};/p' | sed -n 's/.*audio-routing.*\"\(.*\)\".*/\1/p')
-if [ "$mix" == "Speaker\0LINEOUT\0MIC1\0Mic\0Mic\0MBIAS" ] || [ "$mix" == "Line Out\0LINEOUT\0MIC1\0Mic\0Mic\0MBIAS" ]; then
+mix=$(sed -n "/$audcodec/,/\};/p" "$dts" | sed -n 's/.*audio-routing[[:space:]]*=[[:space:]]*\(.*\);/\1/p' | sed 's/\\0/ /g; s/"//g; s/,/ /g' | tr -s ' ')
+if [ "$mix" = "Speaker LINEOUT MIC1 Mic Mic MBIAS" ] || [ "$mix" = "Line Out LINEOUT MIC1 Mic Mic MBIAS" ] || [ "$mix" = "Line Out Speaker MIC1 Mic Mic MBIAS" ]; then
 mod=$(cat $dts | sed -n '/'$audcodec'/,/\};/p' | sed -n 's/.*status.*\"\(.*\)\".*/\1/p')
 stachec
 echo "
@@ -1031,12 +1019,10 @@ echo "</table></form>"
 echo "<table align="center" border=0 width=>
 <form method="POST" action="conv.cgi"><tr><td>
 <a href=/cgi-bin/modules/boot-config/conv.cgi>
-<button class="button" $nomount type=submit name="reconv" value="$dtb" title="Compile_of_device_tree.">"Apply changes, and reboot device."</button></a>
+<button class="button" $nomount type=submit name="reconv" value="$dti" title="Compile_of_device_tree.">"Apply changes, and reboot device."</button></a>
 </td>
 </tr></form></table>"
 fi
 echo "</body>"
 exit 0
-
-
 

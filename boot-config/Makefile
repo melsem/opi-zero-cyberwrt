@@ -1,9 +1,8 @@
-
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=boot-config
-PKG_VERSION:=1.5
-PKG_RELEASE:=09.01.2024
+PKG_VERSION:=1.6.0
+PKG_RELEASE:=1
 
 PKG_CONFIG_DEPENDS:= \
 	CONFIG_overlays \
@@ -20,8 +19,10 @@ include $(INCLUDE_DIR)/package.mk
 define Package/$(PKG_NAME)
   SECTION:=utils
   CATEGORY:=Utilities
-  TITLE:=$(PKG_NAME) for OpenWrt.
-  DEPENDS:=@TARGET_sunxi +mount-utils +block-mount +dtc +bc
+  TITLE:=$(PKG_NAME) for OpenWrt (with FIT & SPI DTB support)
+#  DEPENDS:=@TARGET_sunxi +mount-utils +block-mount +dtc +bc +uboot-tools
+  DEPENDS:=@TARGET_sunxi +mount-utils +block-mount +dtc +bc +PACKAGE_dumpimage:dumpimage
+
   MENU:=1
 endef
 
@@ -33,7 +34,6 @@ define Package/$(PKG_NAME)/description
 endef
 
 define Package/$(PKG_NAME)/config
-	# Invisible config dependency
 	source "$(SOURCE)/Config.in"
 endef
 
@@ -67,16 +67,15 @@ rm -fr /tmp/luci-indexcache /tmp/luci-modulecache &> /dev/null
 endef
 endif
 
-CFLAGS=$(EXTRA_CFLAGS)
-
 define Build/Compile
-	$(TARGET_CC) \
-	$(TARGET_CFLAGS) \
-	$(EXTRA_CFLAGS) \
-	-c -o $(PKG_BUILD_DIR)/$(PKG_NAME).o \
-	$(PKG_BUILD_DIR)/$(PKG_NAME).c
+	$(MAKE) -C $(PKG_BUILD_DIR) \
+		CC="$(TARGET_CC)" \
+		CFLAGS="$(TARGET_CFLAGS) $(EXTRA_CFLAGS) -Wall -Wextra" \
+		LDFLAGS="$(TARGET_LDFLAGS)"
+endef
 
-	$(TARGET_CC) $(TARGET_LDFLAGS) -o $(PKG_BUILD_DIR)/$(PKG_NAME) $(PKG_BUILD_DIR)/$(PKG_NAME).o
+# Пуста секція щоб apk не створював копії..
+define Package/$(PKG_NAME)/conffiles
 endef
 
 define Package/$(PKG_NAME)/install
@@ -104,7 +103,6 @@ define Package/$(PKG_NAME)/install
 	$(INSTALL_BIN) ./files/*.cgi $(1)/www/cgi-bin/modules/$(PKG_NAME)/
 	$(INSTALL_BIN) ./files/luci.htm $(1)/www/cgi-bin/modules/$(PKG_NAME)/
 	$(INSTALL_BIN) ./files/index.html $(1)/www/cgi-bin/modules/$(PKG_NAME)/
-
 endef
 
 $(eval $(call BuildPackage,$(PKG_NAME)))

@@ -2,70 +2,90 @@
 
 START=80
 
-cat /etc/config/cpufreq_scaling &> /dev/null
-if [ $? == 1 ]; then echo > /etc/config/cpufreq_scaling; fi
+init_uci_config() {
+	[ -f /etc/config/cpufreq_scaling ] || touch /etc/config/cpufreq_scaling
 
-uci get cpufreq_scaling.@cpufreq[0] &> /dev/null
-if [ $? == 1 ]; then
-while uci -q delete cpufreq_scaling.@cpufreq[0]; do :; done
-uci -q commit cpufreq_scaling
-uci -q batch <<-EOF
- set cpufreq_scaling.cpufreq="cpufreq"
- set cpufreq_scaling.@cpufreq[0].corekeeper="4"
- set cpufreq_scaling.@cpufreq[0].min_freq="480000"
- set cpufreq_scaling.@cpufreq[0].max_freq="1008000"
- set cpufreq_scaling.@cpufreq[0].governor="ondemand"
- set cpufreq_scaling.@cpufreq[0].upthreshold="25"
- set cpufreq_scaling.@cpufreq[0].factor="10"
-EOF
-sleep 1
-uci -q commit cpufreq_scaling
-fi
-
-unescape=$(uci get cpufreq_scaling.@cpufreq[0].corekeeper)
-if [ "$unescape" == "1" ]; then corekeeper=1 forcor="3 2 1"
-elif [ "$unescape" == "2" ]; then corekeeper=2 forcor="3 2" refrcor=1
-elif [ "$unescape" == "3" ]; then corekeeper=3 forcor=3 refrcor="2 1"
-elif [ "$unescape" == "4" ]; then corekeeper=4 refrcor="3 2 1"; fi
-if [ "$corekeeper" -lt "4" ]; then for i in $forcor; do echo 0 >/sys/devices/system/cpu/cpu${i}/online; done; fi
-if [ "$corekeeper" -gt "1" ]; then for i in $refrcor; do echo 1 >/sys/devices/system/cpu/cpu${i}/online; done; fi
-
-min_freq=$(uci get cpufreq_scaling.@cpufreq[0].min_freq)
-max_freq=$(uci get cpufreq_scaling.@cpufreq[0].max_freq)
-governor=$(uci get cpufreq_scaling.@cpufreq[0].governor)
-upthreshold=$(uci get cpufreq_scaling.@cpufreq[0].upthreshold)
-factor=$(uci get cpufreq_scaling.@cpufreq[0].factor)
-
-scaling_max_freq=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq)
-scaling_min_freq=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq)
-Filter="480000|648000|816000|1008000"
-
-uci get cpufreq_scaling.@cpufreq[0].min_freq &> /dev/null
-if [ $? == 1 ]; then  # Есть ли min_freq?
- uci set cpufreq_scaling.@cpufreq[0].min_freq="480000"
- uci commit cpufreq_scaling
-elif echo $Filter | grep -qE $min_freq; then
-:
-else
- uci set cpufreq_scaling.@cpufreq[0].min_freq="480000"
- uci commit cpufreq_scaling
-fi
-
-
-start() {
-cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_frequencies &> /dev/null
-if [ $? != 1 ]; then
-
-if [[ "$min_freq" != "$scaling_min_freq" || "$max_freq" != "$scaling_max_freq" ]]; then
- echo $governor > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
- echo $max_freq > /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
- echo $min_freq > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
- echo $upthreshold > /sys/devices/system/cpu/cpufreq/ondemand/up_threshold
- echo $factor > /sys/devices/system/cpu/cpufreq/ondemand/sampling_down_factor
- echo 1 > /sys/devices/system/cpu/cpufreq/ondemand/io_is_busy
-fi
-
-fi
-
+	if ! uci -q get cpufreq_scaling.@cpufreq[0] >/dev/null 2>&1; then
+		while uci -q delete cpufreq_scaling.@cpufreq[0]; do :; done
+		uci -q batch <<-EOF
+			set cpufreq_scaling.cpufreq="cpufreq"
+			set cpufreq_scaling.@cpufreq[0].corekeeper="4"
+			set cpufreq_scaling.@cpufreq[0].min_freq="480000"
+			set cpufreq_scaling.@cpufreq[0].max_freq="1008000"
+			set cpufreq_scaling.@cpufreq[0].governor="ondemand"
+			set cpufreq_scaling.@cpufreq[0].upthreshold="25"
+			set cpufreq_scaling.@cpufreq[0].factor="10"
+		EOF
+		uci -q commit cpufreq_scaling
+	fi
 }
 
+start() {
+	init_uci_config
+
+	local cores_cfg
+	cores_cfg=$(uci -q get cpufreq_scaling.@cpufreq[0].corekeeper)
+
+	case "$cores_cfg" in
+		1)
+			for i in 1 2 3; do [ -f "/sys/devices/system/cpu/cpu${i}/online" ] && echo 0 > "/sys/devices/system/cpu/cpu${i}/online"; done
+			;;
+		2)
+			[ -f "/sys/devices/system/cpu/cpu1/online" ] && echo 1 > "/sys/devices/system/cpu/cpu1/online"
+			for i in 2 3; do [ -f "/sys/devices/system/cpu/cpu${i}/online" ] && echo 0 > "/sys/devices/system/cpu/cpu${i}/online"; done
+			;;
+		3)
+			for i in 1 2; do [ -f "/sys/devices/system/cpu/cpu${i}/online" ] && echo 1 > "/sys/devices/system/cpu/cpu${i}/online"; done
+			[ -f "/sys/devices/system/cpu/cpu3/online" ] && echo 0 > "/sys/devices/system/cpu/cpu3/online"
+			;;
+		*)
+			for i in 1 2 3; do [ -f "/sys/devices/system/cpu/cpu${i}/online" ] && echo 1 > "/sys/devices/system/cpu/cpu${i}/online"; done
+			;;
+	esac
+
+	local cpu_dir="/sys/devices/system/cpu/cpu0/cpufreq"
+	[ -f "$cpu_dir/scaling_available_frequencies" ] || return 0
+
+	local min_freq max_freq governor upthreshold factor
+	min_freq=$(uci -q get cpufreq_scaling.@cpufreq[0].min_freq)
+	max_freq=$(uci -q get cpufreq_scaling.@cpufreq[0].max_freq)
+	governor=$(uci -q get cpufreq_scaling.@cpufreq[0].governor)
+	upthreshold=$(uci -q get cpufreq_scaling.@cpufreq[0].upthreshold)
+	factor=$(uci -q get cpufreq_scaling.@cpufreq[0].factor)
+
+	case "$min_freq" in
+		480000|648000|816000|1008000) ;;
+		*)
+			min_freq="480000"
+			uci -q set cpufreq_scaling.@cpufreq[0].min_freq="$min_freq"
+			uci -q commit cpufreq_scaling
+			;;
+	esac
+
+	[ -z "$max_freq" ] && max_freq="1008000"
+	[ -z "$governor" ] && governor="ondemand"
+
+	local scaling_min_freq scaling_max_freq
+	scaling_min_freq=$(cat "$cpu_dir/scaling_min_freq" 2>/dev/null)
+	scaling_max_freq=$(cat "$cpu_dir/scaling_max_freq" 2>/dev/null)
+
+	if [ "$min_freq" != "$scaling_min_freq" ] || [ "$max_freq" != "$scaling_max_freq" ]; then
+		echo "$governor" > "$cpu_dir/scaling_governor" 2>/dev/null
+		echo "$max_freq" > "$cpu_dir/scaling_max_freq" 2>/dev/null
+		echo "$min_freq" > "$cpu_dir/scaling_min_freq" 2>/dev/null
+	fi
+
+	# Підтримка як старого шляху (cpufreq/ondemand), так і нового в ядрі 6.x (policy0/ondemand)
+	local ondemand_dir=""
+	if [ -d "/sys/devices/system/cpu/cpufreq/ondemand" ]; then
+		ondemand_dir="/sys/devices/system/cpu/cpufreq/ondemand"
+	elif [ -d "/sys/devices/system/cpu/cpufreq/policy0/ondemand" ]; then
+		ondemand_dir="/sys/devices/system/cpu/cpufreq/policy0/ondemand"
+	fi
+
+	if [ "$governor" = "ondemand" ] && [ -n "$ondemand_dir" ]; then
+		[ -n "$upthreshold" ] && echo "$upthreshold" > "$ondemand_dir/up_threshold" 2>/dev/null
+		[ -n "$factor" ] && echo "$factor" > "$ondemand_dir/sampling_down_factor" 2>/dev/null
+		echo 1 > "$ondemand_dir/io_is_busy" 2>/dev/null
+	fi
+}

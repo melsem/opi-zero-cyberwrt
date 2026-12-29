@@ -93,6 +93,16 @@ void usage1 (int info,char *argv [])
 	printf (" Convert dtb to dts Example12:   %s dtb-dts\n", argv [0]);
 	printf (" Convert dts to dtb Example12:   %s dts-dtb\n\n", argv [0]);
 
+    printf(" FIT / DTB Management Commands (auto-detects /boot FIT, .dtb, or SPI MTD):\n");
+    printf("   %s detect                     Show detected DTB/FIT medium and backup path\n", argv [0]);
+    printf("   %s list                       List FDT and overlay nodes inside FIT uImage\n", argv [0]);
+    printf("   %s repack | dtb-dts           Extract DTB into /tmp/t-dts for editing\n", argv [0]);
+    printf("   %s check                      Validate /tmp/t-dts without writing to flash\n", argv [0]);
+    printf("   %s pack   | dts-dtb           Compile /tmp/t-dts and write to /boot or SPI\n", argv [0]);
+    printf("   %s restore                    Restore original image from .orig backup\n", argv [0]);
+    printf("   Options: [target_path] [-n|--node <name>] [--dry-run] [-h|--help|-?]\n");
+    printf("     ------------------------------------------------\n\n");
+
     if (info == ERROR_ON_OFF) exit (EXIT_FAILURE);
 
 };

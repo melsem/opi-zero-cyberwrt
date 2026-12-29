@@ -59,6 +59,7 @@ void dt_overlays ();
 #define uart1		"serial@1c28400\\|serial@01c28400"
 #define uart2		"serial@1c28800\\|serial@01c28800"
 #define usb_otg		"usb@1c19000\\|usb@01c19000"
+#define usb_otg_ovl     "&usb_otg"
 #define ehci0		"usb@1c1a000\\|usb@01c1a000"
 #define ohci0		"usb@1c1a400\\|usb@01c1a400"
 #define ehci1		"usb@1c1b000\\|usb@01c1b000"

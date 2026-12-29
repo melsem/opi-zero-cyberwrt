@@ -12,7 +12,7 @@
 	max-frequency = <20000000>; /* Знижуємо швидкість з 50МГц до 20МГц */
 	allwinner,broken-cd;
 
-	xr819: sdio_wifi@1 {
+	xr819: wifi@1 {
 		reg = <0x01>;
 		compatible = "st,cw1200";
 		pinctrl-names = "default";

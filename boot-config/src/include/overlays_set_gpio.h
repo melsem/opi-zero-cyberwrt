@@ -52,8 +52,8 @@ void set_gpio (char *name_moduls,int argc,char *argv [])
   };
 
   int	size_name_moduls = strlen(name_moduls),
-	gpio_bank,
-	gpio_numb;
+	gpio_bank = 0,
+	gpio_numb = 0;
   char	x_name_moduls [1+size_name_moduls],
 	phandle [5],
 	gpio_active [5],
@@ -183,7 +183,7 @@ void set_gpio (char *name_moduls,int argc,char *argv [])
 	sprintf (tempraw,"sed -i '/%s {/,/\\};/ {s/%s = <%s \\(.*\\) \\(.*\\) %s/%s = <%s %#x %#x %s/}' %s", \
 				 x_name_moduls, gpios, phandle, gpio_active, gpios, phandle, gpio_bank, gpio_numb, gpio_active, tmp_dts);
 	system (tempraw); // printf ("\n--- Recording gpio_bank, gpio_numb --\n  line: %d < %s >\n", __LINE__,tempraw);
-	exit (EXIT_FAILURE);
+	exit (EXIT_SUCCESS);
 	};
     };
 
