@@ -3,7 +3,7 @@
 echo "Content-type: text/html; charset=utf-8"
 echo ""
 
-playlist="/etc/config/web-radio2"
+playlist="/etc/playlist/web-radio2"
 tfile="/tmp/play_name"
 real_init="/etc/init.d/web-radio2.init"
 LAST_VOL_FILE="/tmp/radio_last_vol"

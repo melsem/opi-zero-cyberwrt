@@ -112,7 +112,7 @@ web-radio2 -u http://chanson.hostingradio.ru:8041/chanson256.mp3	# воспро�
 web-radio2 -u http://chanson.hostingradio.ru:8041/chanson256.mp3 -n chanson256	# воспроизводит URL+ имя
 web-radio2 -u http://chanson.hostingradio.ru:8041/chanson256.mp3 -n chanson256 -p 1	# воспроизводит URL+ имя + порядковый
 */
-	sprintf (play_list, "/etc/config/web-radio2");
+	sprintf (play_list, "/etc/playlist/web-radio2");
 
 	if (listBit==0) {
 		if (bf==1) buff1-=1; play (play_list, 0);

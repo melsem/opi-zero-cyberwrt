@@ -1,6 +1,6 @@
 #!/bin/sh
 
-m3u="/etc/config/web-radio2"
+m3u="/etc/playlist/web-radio2"
 if [[ "$1" == "addnev" ]]; then
 echo -e "#EXTINF:-"$2","\"$3\" >> $m3u
 elif [[ "$1" == "delet" ]]; then
@@ -19,5 +19,5 @@ sed -i '1,/#EXTINF:-0,/{s/#EXTINF:-0,/#EXTINF:-'$b',/}' $m3u
 let "b += 1"
 let "zzz += 1"
 done
-cat $m3u > /etc/config/web-radio2
+cat $m3u > /etc/playlist/web-radio2
 fi

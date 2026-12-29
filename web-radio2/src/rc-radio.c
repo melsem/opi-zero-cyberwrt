@@ -6,7 +6,7 @@
 #include <ctype.h>
 #include <sys/types.h>
 
-#define PLAYLIST "/etc/config/web-radio2"
+#define PLAYLIST "/etc/playlist/web-radio2"
 #define TFILE "/tmp/play_name"
 #define LAST_VOL_FILE "/tmp/radio_last_vol"
 #define DEFAULT_VOL 59

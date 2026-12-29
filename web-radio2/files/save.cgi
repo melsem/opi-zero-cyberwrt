@@ -23,7 +23,7 @@ add_nev_url=""
 add_nev_name=""
 }
 {
-	playlist="/etc/config/web-radio2"
+	playlist="/etc/playlist/web-radio2"
 
 	if($1 == "delchan") {
 		delchan=$1

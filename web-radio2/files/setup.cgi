@@ -28,7 +28,7 @@ function checkTime(i){ if (i<10) { i=\"0\" + i;} return i; }
 
 echo "<title>WEB-RADIO-2</title>"
 
-playlist=/etc/config/web-radio2
+playlist=/etc/playlist/web-radio2
 tfile=/tmp/play_name
 bitwebradio2=0
 

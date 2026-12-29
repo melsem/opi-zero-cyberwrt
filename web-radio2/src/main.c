@@ -72,7 +72,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    strncpy(play_list, "/etc/config/web-radio2", sizeof(play_list) - 1);
+    strncpy(play_list, "/etc/playlist/web-radio2", sizeof(play_list) - 1);
     play_list[sizeof(play_list) - 1] = '\0';
 
     if (listBit == 0) {

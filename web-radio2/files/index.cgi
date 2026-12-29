@@ -9,7 +9,7 @@ if [ -f /www/menu.html ]; then
 fi
 
 MUSIC_ROOT="/home"
-playlist="/etc/config/web-radio2"
+playlist="/etc/playlist/web-radio2"
 
 echo "<script type='text/javascript'>
 function startTime(){ 

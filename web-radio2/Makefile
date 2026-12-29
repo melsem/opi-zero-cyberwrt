@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=web-radio2
 PKG_VERSION:=1.7
-PKG_RELEASE:=2.0
+PKG_RELEASE:=2
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)
 
@@ -12,10 +12,10 @@ define Package/$(PKG_NAME)
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=Web Radio Player for OpenWrt
-  DEPENDS:=+kmod-sound-core +kmod-usb-audio +madplay +kmod-usb-ohci +kmod-usb2 +curl +libcurl
+  DEPENDS:=+kmod-sound-core +kmod-usb-audio +madplay +kmod-usb-ohci +alsa-utils +kmod-usb2 +curl +libcurl
   DEPENDS+= +CONFIG_DEPENDS_TRIGGERHAPPY:v4l-utils \
             +CONFIG_DEPENDS_TRIGGERHAPPY:triggerhappy \
-            +CONFIG_DEPENDS_TARGET_SUNXI:kmod-sunxi-ir
+            +CONFIG_DEPENDS_SUNXI_IR:kmod-sunxi-ir
 endef
 
 define Package/$(PKG_NAME)/description
@@ -27,7 +27,7 @@ define Package/$(PKG_NAME)/config
   menu "Web-Radio2 Options"
     depends on PACKAGE_$(PKG_NAME)
 	choice
-		prompt "Select Web Variant"
+		prompt "Select the webpage view"
 		default WEB_RADIO2_MODERN
 		depends on PACKAGE_$(PKG_NAME)
 
@@ -46,13 +46,13 @@ define Package/$(PKG_NAME)/config
 		default n
 		depends on PACKAGE_$(PKG_NAME)
 
-	config DEPENDS_TARGET_SUNXI
-		bool "Optimize for Allwinner (Orange Pi / Sunxi IR)"
+	config DEPENDS_SUNXI_IR
+		bool "Enable IR remote control for Allwinner (Orange Pi / Sunxi IR)"
 		default n
-		depends on PACKAGE_$(PKG_NAME) && TARGET_sunxi
+		depends on PACKAGE_$(PKG_NAME) && SUNXI_IR
 
 	config TRIGGERHAPPY_CONF
-		bool "Install Triggerhappy.conf"
+		bool "Provide examples of commands for Triggerhappy.conf."
 		default y
   endmenu
 endef
@@ -92,6 +92,10 @@ define Build/Compile
 		LDFLAGS="$(TARGET_LDFLAGS)"
 endef
 
+# Пуста секція щоб apk не створював копії..
+define Package/$(PKG_NAME)/conffiles
+endef
+
 define Package/$(PKG_NAME)/install
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/$(PKG_NAME) $(1)/usr/sbin/
@@ -100,8 +104,8 @@ define Package/$(PKG_NAME)/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/rc-radio $(1)/usr/sbin/
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./src/$(PKG_NAME).init $(1)/etc/init.d/
-	$(INSTALL_DIR) $(1)/etc/config
-	$(INSTALL_DATA) ./src/$(PKG_NAME).playlist $(1)/etc/config/$(PKG_NAME)
+	$(INSTALL_DIR) $(1)/etc/playlist
+	$(INSTALL_DATA) ./src/$(PKG_NAME).playlist $(1)/etc/playlist/$(PKG_NAME)
 	
 	$(INSTALL_DIR) $(1)/etc/uci-defaults
 	$(INSTALL_BIN) ./src/uci_defaults_$(PKG_NAME) $(1)/etc/uci-defaults/50-$(PKG_NAME)
