@@ -1,25 +1,39 @@
-
-
 void portRead() {
+    static int pos = 0;
+    char ch;
 
- int bytes = 0;
+    if (fd == -1) {
+        sleep(1);
+        open_port();
+        return;
+    }
 
-	if((bytes = read(fd, bRead, BUFSIZE))==-1) {
-		printf("Error_Read_from_Arduino\n");
-		error_log("Error_Read_from_Arduino");
-	} else {	 // read-usb
-		unsigned int i;
-		for(i = 0; i <= strlen(bRead); i++) {
-			if(bRead[i] == '\n') { // 0x0B - символ gorizont tab
-				bRead[i] = 0; 
-				break;
-			}
-			if((hortab == 0) && (bRead[i] == '\t')) bRead[i] = '\n';
-		}
-	   edit_file();
-	}
+    int bytes = read(fd, &ch, 1);
+
+    if (bytes == 1) {
+        if (ch == '\r') return;
+        if (ch == '\n') {
+            bRead[pos] = '\0';
+            if (pos > 10 && bRead[0] == '{') {
+                edit_file();
+            }
+            pos = 0;
+        } else {
+            if (pos < BUFSIZE - 1) {
+                bRead[pos++] = ch;
+            } else {
+                pos = 0;
+            }
+        }
+    } else if (bytes == 0) {
+        usleep(10000);
+    } else {
+        if (errno == EINTR || errno == EAGAIN) return;
+        close(fd);
+        fd = -1;
+        pos = 0;
+        unlink(folderFile_ardu); // Видаляємо застарілі дані при обриві USB-порту
+        sleep(1);
+        open_port();
+    }
 }
-
-
-
-

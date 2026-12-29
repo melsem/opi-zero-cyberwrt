@@ -1,79 +1,69 @@
-void open_port()  
- { 
-  
-     
-   fd = open(com_Port, O_RDWR | O_NOCTTY); 
- 
-   if(fd == -1) 
-     {
-	printf("Error - NOT open port\n");
-	error_log("Error - NOT open port");
-     }
+void open_port()
+{
+  fd = open(com_Port, O_RDWR | O_NOCTTY);
 
-   else  
-     {  
-       struct termios options;  
-       tcgetattr(fd, &options);   
+  if (fd == -1) {
+    printf("Error - NOT open port\n");
+    error_log("Error - NOT open port");
+  } else {
+    struct termios options;
+    tcgetattr(fd, &options);
 
-       switch(speedBaudRate)
-       {
-	case 4800:       
-          cfsetispeed(&options, B4800); 
-          cfsetospeed(&options, B4800); 
+    switch (speedBaudRate) {
+      case 4800:
+        cfsetispeed(&options, B4800);
+        cfsetospeed(&options, B4800);
         break;
-
-	case 9600:       
-          cfsetispeed(&options, B9600); 
-          cfsetospeed(&options, B9600); 
+      case 9600:
+        cfsetispeed(&options, B9600);
+        cfsetospeed(&options, B9600);
         break;
-
-	case 19200:       
-          cfsetispeed(&options, B19200); 
-          cfsetospeed(&options, B19200); 
+      case 19200:
+        cfsetispeed(&options, B19200);
+        cfsetospeed(&options, B19200);
         break;
-
-	case 38400:       
-          cfsetispeed(&options, B38400); 
-          cfsetospeed(&options, B38400); 
+      case 38400:
+        cfsetispeed(&options, B38400);
+        cfsetospeed(&options, B38400);
         break;
-
-	case 57600:       
-          cfsetispeed(&options, B57600); 
-          cfsetospeed(&options, B57600); 
+      case 57600:
+        cfsetispeed(&options, B57600);
+        cfsetospeed(&options, B57600);
         break;
-
-	case 115200:       
-          cfsetispeed(&options, B115200); 
-          cfsetospeed(&options, B115200); 
+      case 115200:
+        cfsetispeed(&options, B115200);
+        cfsetospeed(&options, B115200);
         break;
-
-	case 230400:       
-          cfsetispeed(&options, B230400); 
-          cfsetospeed(&options, B230400); 
+      case 230400:
+        cfsetispeed(&options, B230400);
+        cfsetospeed(&options, B230400);
         break;
-
-	default: 
-          cfsetispeed(&options, B115200); 
-          cfsetospeed(&options, B115200);
-	  printf("Speed setup default - 115200\n");
+      default:
+        cfsetispeed(&options, B115200);
+        cfsetospeed(&options, B115200);
+        printf("Speed setup default - 115200\n");
         break;
-       }
+    }
 
-       options.c_cflag |= (CLOCAL | CREAD); 
-       options.c_iflag = IGNCR;
-       options.c_cflag &= ~PARENB;  
-       options.c_cflag &= ~CSTOPB;  
-       options.c_cflag &= ~CSIZE;  
-       options.c_cflag |= CS8;  
-       options.c_cc[VMIN] = 1;  
-       options.c_cc[VTIME] = 1;  
-       options.c_lflag = ICANON;  
-       options.c_oflag = 0;  
-       options.c_oflag &= ~OPOST; 
+       options.c_cflag |= (CLOCAL | CREAD);
+       options.c_cflag &= ~HUPCL;   // Не скидати порт, коли CGI-скрипт cmd пише команду
+       options.c_cflag &= ~PARENB;
+       options.c_cflag &= ~CSTOPB;
+       options.c_cflag &= ~CSIZE;
+       options.c_cflag |= CS8;
+       options.c_cflag &= ~CRTSCTS; // Вимкнути апаратний контроль потоку
+
+       options.c_iflag = 0;         // Вимкнути IXON/IXOFF та перетворення символів
+       options.c_oflag = 0;         // Чистий вивід без обробки
+       options.c_lflag = 0;         // ГОЛОВНЕ: вимкнути ICANON та ECHO!
+
+       options.c_cc[VMIN] = 1;      // Повертати дані одразу з першого байта
+       options.c_cc[VTIME] = 1;     // Таймаут між байтами 0.1 сек
+
        tcflush(fd, TCIFLUSH);
-       tcsetattr(fd, TCSANOW, &options);  
-     }
- }
+       tcsetattr(fd, TCSANOW, &options);
+  }
+}
 
 /*
 * Linux Serial Port Programming Mini-Howto

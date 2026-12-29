@@ -1,8 +1,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=port_listen
-PKG_VERSION:=19.02.2018
-PKG_RELEASE:=test
+PKG_VERSION:=07.11.2026
+PKG_RELEASE:=3
 
 PKG_BUILD_DIR:= $(BUILD_DIR)/$(PKG_NAME)
 
@@ -34,7 +34,7 @@ define Package/port_listen/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/port_listen $(1)/usr/sbin/
 
 	$(INSTALL_DIR) $(1)/etc/init.d
-	$(INSTALL_BIN) ./files/port_listen.init $(1)/etc/init.d/
+	$(INSTALL_BIN) ./files/port_listen.init $(1)/etc/init.d/port_listen
 
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_DATA) ./files/port_listen.conf $(1)/etc/config/port_listen
